@@ -126,10 +126,9 @@ projections between applications have barely started. Other work in the
 repository has not reached the bar this page describes, so it is not described
 here.
 
-The umbrella repository is public for its documentation: the architecture, the
-scope limits, and the reasoning behind the boundaries. The individual application
-repositories stay private until they are finished enough that I can defend what
-is in them.
+The suite's documentation and every application's source are public, in the
+geistos repository. An application stays public only while I can defend what is
+in it.
 
 ## Related writing
 
@@ -138,9 +137,8 @@ is in them.
 
 ## Source
 
-[github.com/machinageist/mg-suite](https://github.com/machinageist/mg-suite) is
-the umbrella repository. It holds documentation: the architecture, the scope
-limits, and the reasoning behind the boundaries. The application repositories
-are gitignored from it and are private.
+[github.com/machinageist/geistos/tree/main/mg-suite](https://github.com/machinageist/geistos/tree/main/mg-suite)
+holds the suite: the architecture, the scope limits, the reasoning behind the
+boundaries, and each application's source in its own directory.
 
 The desktop that launches these tools is [documented separately](/portfolio/geistos).

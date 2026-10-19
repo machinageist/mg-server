@@ -154,5 +154,7 @@ can check.
 ## Source
 
 [github.com/machinageist/geistos](https://github.com/machinageist/geistos) holds
-the Hyprland configuration, the Quickshell codebase, and the palette roster. The
-application suite it launches is [documented separately](/portfolio/mg-suite).
+the application suite it launches, which is [documented separately](/portfolio/mg-suite),
+and a snapshot of the Hyprland configuration, the Quickshell codebase, and the
+palette roster as of 2026-09-22. My live configuration has moved on since; bringing
+the two back together is planned, not done.

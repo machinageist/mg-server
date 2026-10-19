@@ -141,7 +141,7 @@ pub fn all() -> Vec<Project> {
                 "architecture",
                 "local-first",
             ],
-            url: Some("https://github.com/machinageist/mg-suite"),
+            url: Some("https://github.com/machinageist/geistos/tree/main/mg-suite"),
             status: ProjectStatus::InProgress,
             doc: true,
             authorship: None,
