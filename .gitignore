@@ -31,3 +31,4 @@ config.local.toml
 mg-server.tar.gz
 
 resume-commands
+.sessions
