@@ -16,7 +16,7 @@
   and keeps growing, but **a page is now written after a topic is studied and labbed, not before.**
 - New CCNA pages are drafted by Jeff from voice memos, inside a 45-minute timebox per topic.
 - **geistscope is going private.** The site already demoted it; make sure nothing public links to it.
-- The study plan lives in `~/mg-coreforge/ccna/course/` (syllabus + weekly lessons and labs).
+- The study plan lives in `~/workshop/tracks/networking/ccna/course/` (syllabus + weekly lessons and labs).
 
 ## 2. Authorship policy (this decides what you may write)
 

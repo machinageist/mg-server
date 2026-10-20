@@ -13,7 +13,7 @@ security section. Each one is tied to homelab work with evidence behind it.
 
 <!-- Cert claims removed 2026-07-25 by request: no public cert claims until an exam
      voucher is booked. When one is, state only that single exam with its scheduled
-     date. See mg-coreforge/PUBLIC_FACE.md for the wording rules. -->
+     date. See workshop/career/PUBLIC_FACE.md for the wording rules. -->
 
 It is also how I am learning Rust and backend development. The app is small and only
 does what this site needs:

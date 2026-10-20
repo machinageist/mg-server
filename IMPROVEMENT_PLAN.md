@@ -62,21 +62,24 @@
 >
 > **Path change:** `~/tech-skill-up/` no longer exists. The curriculum, labs, and evidence
 > system live at `~/mg-coreforge/bootcamp/`. Paths below have been updated.
+>
+> **Path change 2026-10-19:** `~/mg-coreforge/bootcamp/` merged into `~/workshop/`. Paths in the
+> body are updated; the dated notes above keep theirs (old→new table in `~/workshop/README.md`).
 
 Copied into this repository from the `tech-skill-up` portfolio/curriculum planning context
-(now `~/mg-coreforge/bootcamp/`).
+(now `~/workshop/`).
 
 Current status: development repository for the public `machinageist.dev` portfolio site.
 
 ## Corrected scope
 
-This repository is not the deployment server. Treat it as the source for a public-facing professional portfolio. The immediate work is site structure, homepage/about/portfolio copy, article taxonomy, and publishable artifact paths that showcase the skills being built in `~/mg-coreforge/bootcamp/`.
+This repository is not the deployment server. Treat it as the source for a public-facing professional portfolio. The immediate work is site structure, homepage/about/portfolio copy, article taxonomy, and publishable artifact paths that showcase the skills being built in `~/workshop/`.
 
 Operational/deployment writeups still matter, but only as public portfolio artifacts when they are written in a hiring-manager-readable way with evidence, limits, and claim-defense notes. Do not spend the first pass on private deployment-server runbooks unless they directly improve public structure or content.
 
 ## Purpose
 
-`mg-server` should become the professional public hub for the `~/mg-coreforge/bootcamp/` evidence system, organized around four pillars: a homelab & Proxmox operations lab, networking, Linux / SysAdmin, and a small defensive-security section. The homelab + networking writeups are the content engine, and the visible through-line is the evidence itself — an operated system explained, broken, and verified — not a list of exams.
+`mg-server` should become the professional public hub for the `~/workshop/` evidence system, organized around four pillars: a homelab & Proxmox operations lab, networking, Linux / SysAdmin, and a small defensive-security section. The homelab + networking writeups are the content engine, and the visible through-line is the evidence itself — an operated system explained, broken, and verified — not a list of exams.
 
 The certification spine is real but internal. It is **RHCSA → CCNA → Security+** (re-locked 2026-08-02), with RHCSA the only pre-employment exam. It shapes *what gets studied and labbed*, which is why the ops writeups below still map to cert lanes; it does not get its own site pillar, route, or card, and no exam is named on the site while no voucher is booked.
 
@@ -87,7 +90,7 @@ Do not position this repo as proof of advanced Rust backend engineering, product
 ## Target role support
 
 Re-ranked 2026-07-25 and amended 2026-08-02 by the ~$117k comp floor — see
-`~/mg-coreforge/bootcamp/career/PUBLIC_FACE.md`. Remote-at-market is the only funnel that
+`~/workshop/career/PUBLIC_FACE.md`. Remote-at-market is the only funnel that
 clears the floor, which is what moved the on-site operations roles down a tier.
 
 Primary:
@@ -109,7 +112,7 @@ Secondary later:
 ## How the mg-server ops docs map to the study lanes and labs
 
 The operational writeups below are not generic "infrastructure-support" busywork; each one
-feeds a study lane and one of the labs under `~/mg-coreforge/bootcamp/subjects/*/labs/`
+feeds a study lane and one of the labs under `~/workshop/tracks/**/labs/`
 (the old single `HOMELAB_PROJECTS.md` was split into per-subject lab files). The whole
 mg-server series is itself tracked as
 `subjects/web-services/labs/mg-server-evidence-series.md`.

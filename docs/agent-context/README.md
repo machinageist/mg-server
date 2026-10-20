@@ -29,7 +29,7 @@ Target readers, in the order the site is built for them:
 The role targets themselves were re-ranked 2026-08-02 around a ~$117k comp floor — remote
 Linux / infrastructure support first, on-site NOC and data-center roles kept warm at Tier 2.
 See `IMPROVEMENT_PLAN.md` §"Target role support" and
-`~/mg-coreforge/bootcamp/career/PUBLIC_FACE.md`.
+`~/workshop/career/PUBLIC_FACE.md`.
 
 The application is also, honestly, a learning artifact for Rust and the backend ecosystem.
 It is deliberately small. It is not a platform.
@@ -45,8 +45,8 @@ It is deliberately small. It is not a platform.
 | `docs/public-portfolio-structure.md` | Audience, pillars, evidence standard, claim discipline. Carries its own 2026-07-25 amendment header |
 | `tests/content_lint.rs` | Mechanical content and claim-integrity checks that run in CI |
 | `src/router.rs` | The single source of truth for routes |
-| `~/mg-coreforge/bootcamp/CERT_PLAN.md` | The live certification spine. Internal only — nothing from it goes on the site without checking §5 below |
-| `~/mg-coreforge/bootcamp/career/PUBLIC_FACE.md` | Wording rules for anything public |
+| `~/workshop/plan/CERT_PLAN.md` | The live certification spine. Internal only — nothing from it goes on the site without checking §5 below |
+| `~/workshop/career/PUBLIC_FACE.md` | Wording rules for anything public |
 
 ---
 
@@ -453,9 +453,9 @@ Do not trust these blindly.
   stale: it predates the 2026-08-02 re-lock. Live spine: **RHCSA → CCNA → Security+**.
 - `docs/REORG_HANDOFF_PROMPT.md`, `docs/REORG_CHANGELOG.md` — written against the five-pillar,
   four-CompTIA world. Historical record, not instructions.
-- `~/.claude/security/CERTS.md` — flagged stale in the global CLAUDE.md. Do not act on it.
+- `~/.claude/security/CERTS.md` — was stale; removed 2026-10-19. The live spine is `~/workshop/plan/CERT_PLAN.md`.
 - `~/tech-skill-up/` — referenced by `README.md` and older docs. **The directory no longer
-  exists.** The curriculum and labs are at `~/mg-coreforge/bootcamp/`.
+  exists.** The curriculum and labs are at `~/workshop/`.
 - `docs/solarcore/SOLARCORE_SPEC.md` — contradicts the shipped site in at least five places
   (theme polarity, the CRT/scanline ban, the split wordmark, `--sc-*` token names, the magenta
   role). Resolved direction, Jeff 2026-08-07: **the shipped site wins**, and the spec's job is

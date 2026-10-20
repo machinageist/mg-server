@@ -14,7 +14,7 @@ directory's `README.md`.
 > So when the interview rewrite pulls from these entries: keep the *project*
 > descriptions, **drop every "Anchored to [cert]" line, every cert tag, and the whole
 > "Certification track" entry.** Anchor each project to the capability it demonstrates
-> instead. See `mg-coreforge/PUBLIC_FACE.md`.
+> instead. See `workshop/career/PUBLIC_FACE.md`.
 
 ## Homelab project 1 — internal DNS + network map
 

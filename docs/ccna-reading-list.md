@@ -3,7 +3,7 @@
 **Moved:** 2026-10-05
 
 The reading list and the note files now live with the course, in
-`~/mg-coreforge/ccna/course/`:
+`~/workshop/tracks/networking/ccna/course/`:
 
 - `notes/ORDER.md`: the order to take notes in.
 - `notes/READING-LIST.md`: the whole course's reading on one page.
