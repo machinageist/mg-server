@@ -62,7 +62,7 @@ pub const SURFACES: &[Surface] = &[
     Surface {
         path: "/portfolio",
         label: "Portfolio",
-        blurb: "Finished work, with the evidence behind it.",
+        blurb: "Projects I am working on and learning from.",
         section: "portfolio",
         in_nav: true,
     },
@@ -83,7 +83,7 @@ pub const SURFACES: &[Surface] = &[
     Surface {
         path: "/learn",
         label: "Learn",
-        blurb: "A public education wiki on networking and Linux, built from my own study notes and checked against the primary sources.",
+        blurb: "Lessons on networking and Linux, built from my study notes.",
         section: "wiki",
         in_nav: true,
     },

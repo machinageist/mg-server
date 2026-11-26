@@ -5,6 +5,8 @@ summary: "A set of small local-first tools, each with its own data, that talk th
 tags: [rust, architecture, local-first, sqlite, data-ownership]
 ---
 
+[Download this page as a PDF](/static/documents/mg-suite.pdf).
+
 ## What this is
 
 `mg-suite` is a collection of small command-line tools. Each one owns one kind of
@@ -114,10 +116,10 @@ have read about transaction isolation and WAL, but I have not had to reason abou
 them under pressure. The cryptography in `mg-contacts`. It encrypts fields, and I
 am not qualified to say whether the scheme is sound.
 
-Lower-level Rust is where I want to end up. `mg-server`, the application behind
-this site, which I wrote and can explain line by line, is where I am working on
-that. This suite is the wider counterpart. It taught me architecture. It did not
-teach me Rust.
+Lower-level Rust is where I want to end up. `mg-server` is where I’m learning Rust
+and backend development. I manually typed much of the server code with AI
+assistance; there are still parts I’m working to understand. This suite is the
+wider counterpart. It taught me architecture. It did not teach me Rust.
 
 ## Status
 

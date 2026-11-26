@@ -95,9 +95,10 @@ impl AboutTemplate {
 // Render about page with bio text
 pub async fn about() -> impl IntoResponse {
     AboutTemplate {
-        bio: "I'm Jeff. I run a homelab, write about what breaks and how I fix it, and study \
-              Linux systems administration and networking. Most of what's here comes out of \
-              hardware I own and operate."
+        bio: "I'm Jeff. I'm a generalist drawn to understanding computers from the inside out: \
+              how networks move information, how operating systems manage resources, and how \
+              software behaves when assumptions break. I'm building practical foundations in \
+              networking and Linux and working toward the CCNA."
             .to_string(),
     }
 }
@@ -374,10 +375,9 @@ mod tests {
             .split_once("<main")
             .map(|(_, rest)| rest)
             .expect("about/home layout always renders a <main>");
-        assert!(body.contains("homelab"));
-        assert!(body.contains("virtualized systems"));
-        assert!(body.contains("DNS"));
-        assert!(body.contains("self-hosted Rust application"));
+        assert!(body.contains("networking"));
+        assert!(body.contains("Linux"));
+        assert!(body.contains("CCNA"));
         // The landing page should not inventory the live hosting stack.
         assert!(!body.contains("Proxmox"));
         assert!(!body.contains("Cloudflare Tunnel"));
@@ -435,8 +435,8 @@ mod tests {
         .expect("about template renders");
 
         // Plain description of the actual work
-        assert!(html.contains("What I work with"));
-        assert!(html.contains("homelab"));
+        assert!(html.contains("What I am learning"));
+        assert!(html.contains("preparation for the CCNA"));
         // Show, don't tell: no defensive/strategy sections
         assert!(!html.contains("What I am not claiming yet"));
         assert!(!html.contains("in training"));
@@ -445,6 +445,25 @@ mod tests {
         assert!(!html.contains("security engineer"));
         assert!(!html.contains("red-team"));
         assert!(!html.contains("offensive security"));
+    }
+
+    #[test]
+    fn home_prioritizes_learning_without_dns_troubleshooting_claim() {
+        let html = IndexTemplate {
+            name: "machinageist".to_string(),
+            posts: Vec::new(),
+        }
+        .render()
+        .expect("home template renders");
+        assert!(html.contains("Preparing for the CCNA"));
+        assert!(!html.contains("DNS troubleshooting"));
+        let actions = html
+            .split_once("aria-label=\"Quick navigation\"")
+            .unwrap()
+            .1;
+        assert!(
+            actions.find("href=\"/learn\"").unwrap() < actions.find("href=\"/portfolio\"").unwrap()
+        );
     }
 
     // Every capability /about names must be backed by a published post. These five

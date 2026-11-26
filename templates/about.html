@@ -5,28 +5,20 @@
   <h1>About</h1>
   <p class="bio">{{ bio }}</p>
 
-  <h2>What I work with</h2>
+  <h2>What I am learning</h2>
   <ul class="about-list">
-    <li><strong>Systems:</strong> Linux service management, logging, virtualization, and recovery, including <a href="/blog/management-layer-first-network-migration">a network change that went wrong</a>.</li>
-    <li><strong>Networking:</strong> DNS, subnetting, segmentation, and web request-path diagnostics with <code>dig</code>, <code>ss</code>, and <code>curl</code>.</li>
-    <li><strong>Automation:</strong> Rust and Python for small operations tools. This site is one of them.</li>
-    <li><strong>Security:</strong> <a href="/blog/security-headers-on-machinageist-dev">HTTP security headers</a> on this site, on owned scope only.</li>
+    <li><strong>Networking:</strong> networking fundamentals and preparation for the CCNA.</li>
+    <li><strong>Systems:</strong> Linux and how operating systems manage resources.</li>
+    <li><strong>Security:</strong> secure coding, network security, and vulnerability research.</li>
+    <li><strong>Programming:</strong> Rust and backend development through this site.</li>
   </ul>
-
-  {# Every capability above is backed by a published post. Do not add one that is
-     not: hosting-machinageist-dev.md:103-106 records that monitoring and tested
-     backup/restore do NOT exist, management-layer-first-network-migration.md:15
-     records that VLAN segmentation has not started, and
-     security-headers-on-machinageist-dev.md:96-98 records SSH/TLS hardening and
-     auth-log detection as planned. This list claimed all five until 2026-08-14. #}
 
   <h2>What I publish</h2>
   <p>
-    A public <a href="/learn">education wiki</a> built from my own study notes on
-    networking and Linux. Each page is in plain language, checked against the RFCs
-    and manual pages, and ends with practice you can run on a machine you already
-    own. There are also <a href="/blog">writeups</a> of work on the lab, including
-    the outages.
+    The <a href="/learn">Learn section</a> organizes the concepts I study. Its
+    lessons draw on notes I took from textbooks; AI agents help develop the pages
+    and check relevant material against RFCs. There are also <a href="/blog">writeups</a> and
+    <a href="/portfolio">projects</a> from my ongoing work.
   </p>
 
   {# Rendered from models::surface::SURFACES, so this list cannot fall behind
@@ -37,19 +29,10 @@
     {% endfor %}
   </ul>
 
-  {# Certifications section intentionally removed 2026-07-25. Do not restore a cert
-     claim here until an exam voucher is actually booked, and then state only that one
-     exam with its scheduled date. See workshop/career/PUBLIC_FACE.md.
-     The 2026-08-02 re-lock made the spine RHCSA -> CCNA -> Security+; PUBLIC_FACE
-     was loosened 2026-08-03 to permit naming RHCSA here *with its status attached*,
-     which is still a judgement call left open on purpose. #}
-
   <h2>Further out</h2>
   <p>
-    Past the day-to-day, I&rsquo;m drawn to AI infrastructure and platform work, open
-    and heterogeneous hardware (FPGA, RISC-V, photonics), resilient off-grid compute
-    and comms, and adaptive, auditable AI systems. Interests, mostly. The kind of
-    thing I&rsquo;d chase once the foundation is solid.
+    I&rsquo;m drawn to the lower-level ideas behind computing, from logic and memory
+    to the way processors and software work together.
   </p>
 
 </section>
