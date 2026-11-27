@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="study-quiz logic-gates">
+  <a class="back-link" href="/study">Study</a>
+  <h1>Logic gate explorer</h1>
+  <p class="study-lede">Choose a gate and two binary inputs to see its output and truth table.</p>
+  {% if !errors.is_empty() %}
+  <div role="alert" id="logic-errors">
+    <p>Please correct the following:</p>
+    <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  <form class="study-form" method="post" action="/study/explorers/logic-gates">
+    <p><label for="gate">Gate</label>
+      <select id="gate" name="gate" {% if !errors.is_empty() %}aria-describedby="logic-errors"{% endif %}>
+        <option value="" {% if gate != "AND" && gate != "OR" && gate != "XOR" %}selected{% endif %}>Choose a gate</option>
+        <option value="AND" {% if gate == "AND" %}selected{% endif %}>AND</option>
+        <option value="OR" {% if gate == "OR" %}selected{% endif %}>OR</option>
+        <option value="XOR" {% if gate == "XOR" %}selected{% endif %}>XOR</option>
+      </select>
+    </p>
+    <fieldset><legend>Binary inputs</legend>
+      <p><label for="a">Input A</label>
+        <select id="a" name="a" {% if !errors.is_empty() %}aria-describedby="logic-errors"{% endif %}>
+          <option value="" {% if a != "0" && a != "1" %}selected{% endif %}>Choose an input</option>
+          <option value="0" {% if a == "0" %}selected{% endif %}>0</option>
+          <option value="1" {% if a == "1" %}selected{% endif %}>1</option>
+        </select>
+      </p>
+      <p><label for="b">Input B</label>
+        <select id="b" name="b" {% if !errors.is_empty() %}aria-describedby="logic-errors"{% endif %}>
+          <option value="" {% if b != "0" && b != "1" %}selected{% endif %}>Choose an input</option>
+          <option value="0" {% if b == "0" %}selected{% endif %}>0</option>
+          <option value="1" {% if b == "1" %}selected{% endif %}>1</option>
+        </select>
+      </p>
+    </fieldset>
+    <div class="study-actions"><button type="submit">Update result</button></div>
+  </form>
+  {% match result %}
+  {% when Some with (result) %}
+  <section aria-labelledby="logic-result">
+    <h2 id="logic-result">Result</h2>
+    <p>{{ result.gate }}: {{ result.a }} {{ result.gate }} {{ result.b }} = {{ result.output }}</p>
+    <p>{{ result.explanation }}</p>
+    <table>
+      <caption>{{ result.gate }} truth table</caption>
+      <thead><tr><th scope="col">Input A</th><th scope="col">Input B</th><th scope="col">Output</th><th scope="col">Selection</th></tr></thead>
+      <tbody>{% for row in result.rows %}
+        <tr><td>{{ row.a }}</td><td>{{ row.b }}</td><td>{{ row.output }}</td><td>{% if row.current %}Current inputs{% endif %}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </section>
+  {% when None %}{% endmatch %}
+  <p>Further reading: <a href="https://learn.sparkfun.com/tutorials/digital-logic/all#combinational-logic">SparkFun: Digital Logic — Combinational Logic</a>.</p>
+</section>
+{% endblock %}

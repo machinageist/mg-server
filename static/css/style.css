@@ -4192,3 +4192,27 @@ pre {
     font-size:   0.9rem;
     padding:     0.45rem 0.6rem;
 }
+
+/* Logic explorer: readable native controls and a compact truth table. */
+.logic-gates select {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.6rem;
+    font: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+.logic-gates fieldset {
+    margin-block: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+}
+.logic-gates table { border-collapse: collapse; max-width: 100%; }
+.logic-gates th, .logic-gates td {
+    padding: 0.45rem 0.55rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+@media (max-width: 420px) {
+    .logic-gates th, .logic-gates td { padding: 0.4rem 0.2rem; font-size: 0.8rem; }
+}

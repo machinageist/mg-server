@@ -48,6 +48,12 @@ pub fn build(state: AppState) -> Router {
             "/study/drills/subnetting",
             get(study::subnetting_drill).post(study::grade_subnetting_drill),
         )
+        .route(
+            "/study/explorers/logic-gates",
+            get(study::logic_gates)
+                .post(study::evaluate_logic_gates)
+                .layer(axum::extract::DefaultBodyLimit::max(1024)),
+        )
         .route("/study/cards/:slug", get(study::cards))
         .route(
             "/study/pbq/:slug",
@@ -158,5 +164,190 @@ mod blog_publication_tests {
         assert!(blog.contains("No writing is published yet."));
         let (_, home) = get(&app, "/").await;
         assert!(!home.contains("Latest writing"));
+    }
+}
+
+#[cfg(test)]
+mod logic_gate_tests {
+    use super::*;
+    use axum::{
+        body::{Body, to_bytes},
+        http::{Request, StatusCode},
+    };
+    use tower::ServiceExt;
+
+    async fn request(app: &Router, body: Option<&str>) -> (StatusCode, String) {
+        let req = match body {
+            Some(body) => Request::post("/study/explorers/logic-gates")
+                .header("content-type", "application/x-www-form-urlencoded")
+                .body(Body::from(body.to_owned()))
+                .unwrap(),
+            None => Request::get("/study/explorers/logic-gates")
+                .body(Body::empty())
+                .unwrap(),
+        };
+        let response = app.clone().oneshot(req).await.unwrap();
+        let status = response.status();
+        let html = String::from_utf8(
+            to_bytes(response.into_body(), usize::MAX)
+                .await
+                .unwrap()
+                .to_vec(),
+        )
+        .unwrap();
+        (status, html)
+    }
+
+    #[tokio::test]
+    async fn logic_gate_invalid_submissions_do_not_show_stale_results() {
+        let app = build(AppState::new());
+        for body in [
+            "",
+            "gate=AND&a=0",
+            "gate=NAND&a=0&b=1",
+            "gate=OR&a=2&b=1",
+            "gate=XOR&a=1&b=-1",
+            "gate=%3Cscript%3E&a=0&b=0",
+            "gate=AND&a=000000000000000000000&b=0",
+        ] {
+            let (status, html) = request(&app, Some(body)).await;
+            assert_eq!(status, StatusCode::OK, "{body}");
+            assert!(html.contains("Please correct the following:"), "{body}");
+            assert!(!html.contains("id=\"logic-result\""), "{body}");
+            assert!(!html.contains("truth table</caption>"), "{body}");
+            assert!(!html.contains("<script>"), "{body}");
+        }
+        let (_, corrected) = request(&app, Some("gate=OR&a=1&b=1")).await;
+        assert!(corrected.contains("OR: 1 OR 1 = 1"));
+    }
+
+    #[tokio::test]
+    async fn logic_gate_route_discovery_form_and_security_headers() {
+        let app = build(AppState::new());
+        let index = app
+            .clone()
+            .oneshot(Request::get("/study").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(index.status(), StatusCode::OK);
+        let html = String::from_utf8(
+            to_bytes(index.into_body(), usize::MAX)
+                .await
+                .unwrap()
+                .to_vec(),
+        )
+        .unwrap();
+        assert!(html.contains("href=\"/study/explorers/logic-gates\""));
+        let response = app
+            .clone()
+            .oneshot(
+                Request::get("/study/explorers/logic-gates")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let csp = response.headers()["content-security-policy"]
+            .to_str()
+            .unwrap();
+        assert!(csp.contains("script-src 'self'"));
+        assert!(csp.contains("style-src 'self'"));
+        assert!(csp.contains("form-action 'self'"));
+        let html = String::from_utf8(
+            to_bytes(response.into_body(), usize::MAX)
+                .await
+                .unwrap()
+                .to_vec(),
+        )
+        .unwrap();
+        let main = html
+            .split("<main")
+            .nth(1)
+            .unwrap()
+            .split("</main>")
+            .next()
+            .unwrap();
+        assert!(main.contains("method=\"post\""));
+        assert!(main.contains("action=\"/study/explorers/logic-gates\""));
+        assert!(!main.contains("<script"));
+        assert!(main.contains("<fieldset>") && main.contains("<legend>"));
+        for id in ["gate", "a", "b"] {
+            assert!(main.contains(&format!("<label for=\"{id}\"")));
+        }
+        assert!(main.contains("<caption>AND truth table</caption>"));
+        assert_eq!(main.matches("scope=\"col\"").count(), 4);
+        assert_eq!(main.matches("Current inputs").count(), 1);
+        let existing = app
+            .oneshot(
+                Request::get("/study/drills/subnetting?seed=42")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(existing.status(), StatusCode::OK);
+    }
+
+    #[tokio::test]
+    async fn logic_gate_body_limit_is_route_specific() {
+        let app = build(AppState::new());
+        let prefix = "gate=AND&a=0&b=0&padding=";
+        let at_limit = format!("{prefix}{}", "x".repeat(1024 - prefix.len()));
+        assert_eq!(request(&app, Some(&at_limit)).await.0, StatusCode::OK);
+        let body = format!("{prefix}{}", "x".repeat(1025 - prefix.len()));
+        let (status, _) = request(&app, Some(&body)).await;
+        assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+        let response = app
+            .oneshot(
+                Request::post("/study/drills/subnetting")
+                    .header("content-type", "application/x-www-form-urlencoded")
+                    .body(Body::from(body))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_ne!(response.status(), StatusCode::PAYLOAD_TOO_LARGE);
+    }
+
+    #[tokio::test]
+    async fn logic_gate_default_and_all_truth_table_combinations() {
+        let app = build(AppState::new());
+        let (status, html) = request(&app, None).await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(html.contains("AND: 0 AND 0 = 0"));
+        for (gate, outputs) in [
+            ("AND", [0, 0, 0, 1]),
+            ("OR", [0, 1, 1, 1]),
+            ("XOR", [0, 1, 1, 0]),
+        ] {
+            for (i, (a, b)) in [(0, 0), (0, 1), (1, 0), (1, 1)].into_iter().enumerate() {
+                let (status, html) = request(&app, Some(&format!("gate={gate}&a={a}&b={b}"))).await;
+                assert_eq!(status, StatusCode::OK);
+                assert!(
+                    html.contains(&format!("{gate}: {a} {gate} {b} = {}", outputs[i])),
+                    "{gate} {a} {b}"
+                );
+                let reason = match (gate, outputs[i]) {
+                    ("AND", 0) => "At least one input is 0, so AND outputs 0.",
+                    ("AND", 1) => "Both inputs are 1, so AND outputs 1.",
+                    ("OR", 0) => "Both inputs are 0, so OR outputs 0.",
+                    ("OR", 1) => "At least one input is 1, so OR outputs 1.",
+                    ("XOR", 0) => "The inputs are the same, so XOR outputs 0.",
+                    ("XOR", 1) => "The inputs differ, so XOR outputs 1.",
+                    _ => unreachable!(),
+                };
+                assert!(html.contains(reason), "{gate} {a} {b}: {reason}");
+                for (j, (x, y)) in [(0, 0), (0, 1), (1, 0), (1, 1)].into_iter().enumerate() {
+                    let current = if i == j { "Current inputs" } else { "" };
+                    assert!(
+                        html.contains(&format!(
+                            "<tr><td>{x}</td><td>{y}</td><td>{}</td><td>{current}</td></tr>",
+                            outputs[j]
+                        )),
+                        "{gate} row {j}"
+                    );
+                }
+            }
+        }
     }
 }

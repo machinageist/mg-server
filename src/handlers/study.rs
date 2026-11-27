@@ -334,6 +334,122 @@ pub async fn grade_scenario(
 }
 
 // -----------------------------------------------------------------------
+// Logic gates — a stateless, server-rendered explorer
+#[derive(Template)]
+#[template(path = "study_logic_gates.html")]
+pub struct LogicGateTemplate {
+    gate: String,
+    a: String,
+    b: String,
+    errors: Vec<&'static str>,
+    result: Option<LogicResult>,
+}
+
+struct LogicResult {
+    gate: String,
+    a: u8,
+    b: u8,
+    output: u8,
+    explanation: &'static str,
+    rows: Vec<LogicRow>,
+}
+
+struct LogicRow {
+    a: u8,
+    b: u8,
+    output: u8,
+    current: bool,
+}
+
+impl LogicGateTemplate {
+    pub fn title(&self) -> &str {
+        "Logic gates — machinageist"
+    }
+    pub fn description(&self) -> &str {
+        "Explore two-input AND, OR, and XOR logic gates."
+    }
+    pub fn section(&self) -> &str {
+        "study"
+    }
+}
+
+fn logic_output(gate: &str, a: u8, b: u8) -> u8 {
+    match gate {
+        "AND" => a & b,
+        "OR" => a | b,
+        "XOR" => a ^ b,
+        _ => unreachable!(),
+    }
+}
+
+fn logic_view(gate: &str, a: &str, b: &str) -> LogicGateTemplate {
+    let mut errors = Vec::new();
+    if !["AND", "OR", "XOR"].contains(&gate) {
+        errors.push("Choose AND, OR, or XOR for the gate.");
+    }
+    if !["0", "1"].contains(&a) {
+        errors.push("Choose 0 or 1 for input A.");
+    }
+    if !["0", "1"].contains(&b) {
+        errors.push("Choose 0 or 1 for input B.");
+    }
+    let result = if errors.is_empty() {
+        let a = if a == "1" { 1 } else { 0 };
+        let b = if b == "1" { 1 } else { 0 };
+        let output = logic_output(gate, a, b);
+        let explanation = match (gate, output) {
+            ("AND", 0) => "At least one input is 0, so AND outputs 0.",
+            ("AND", 1) => "Both inputs are 1, so AND outputs 1.",
+            ("OR", 0) => "Both inputs are 0, so OR outputs 0.",
+            ("OR", 1) => "At least one input is 1, so OR outputs 1.",
+            ("XOR", 0) => "The inputs are the same, so XOR outputs 0.",
+            ("XOR", 1) => "The inputs differ, so XOR outputs 1.",
+            _ => unreachable!(),
+        };
+        Some(LogicResult {
+            gate: gate.to_owned(),
+            a,
+            b,
+            output,
+            explanation,
+            rows: [(0, 0), (0, 1), (1, 0), (1, 1)]
+                .into_iter()
+                .map(|(x, y)| LogicRow {
+                    a: x,
+                    b: y,
+                    output: logic_output(gate, x, y),
+                    current: x == a && y == b,
+                })
+                .collect(),
+        })
+    } else {
+        None
+    };
+    // Only known values are reflected in controls; invalid data is never echoed.
+    LogicGateTemplate {
+        gate: gate.to_owned(),
+        a: a.to_owned(),
+        b: b.to_owned(),
+        errors,
+        result,
+    }
+}
+
+pub async fn logic_gates() -> impl IntoResponse {
+    logic_view("AND", "0", "0")
+}
+
+pub async fn evaluate_logic_gates(
+    Form(fields): Form<HashMap<String, String>>,
+) -> impl IntoResponse {
+    logic_view(
+        fields.get("gate").map(String::as_str).unwrap_or(""),
+        fields.get("a").map(String::as_str).unwrap_or(""),
+        fields.get("b").map(String::as_str).unwrap_or(""),
+    )
+}
+
+// -----------------------------------------------------------------------
 // Subnetting drill — /study/drills/subnetting
 // -----------------------------------------------------------------------
 
@@ -823,7 +939,7 @@ mod tests {
     fn no_question_set_uses_a_reserved_path_name() {
         for set in question::all(&PathBuf::from(STUDY_DIR)) {
             assert!(
-                !["drills", "walks", "cards", "pbq"].contains(&set.slug.as_str()),
+                !["drills", "walks", "cards", "pbq", "explorers"].contains(&set.slug.as_str()),
                 "{} is a reserved /study path",
                 set.slug
             );

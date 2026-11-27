@@ -514,6 +514,7 @@ mod tests {
         let footer = html.split("<footer").nth(1).expect("the page has a footer");
         assert!(footer.contains("href=\"/disclosures\""));
         assert!(footer.contains("href=\"/terms\""));
+        assert!(footer.contains("updated on: 2026-11-27"));
         assert!(footer.contains(&format!("href=\"mailto:{CONTACT_EMAIL}\"")));
 
         assert!(html.contains("AI-written with my direction and approval"));
