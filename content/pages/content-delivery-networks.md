@@ -97,8 +97,6 @@ Objective 1.2 lists the content delivery network as its only application.
   firewalls, and other roles that may participate in a delivery path.
 - [Quality of service](/learn/quality-of-service) — how devices decide which
   traffic goes first on a congested link.
-- [How machinageist.dev is hosted](/blog/hosting-machinageist-dev) — documented
-  evidence from this site's request path.
 
 ## Sources and further reading
 

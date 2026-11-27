@@ -3,6 +3,9 @@
 {% block content %}
 <section>
   <h1>Writing</h1>
+  {% if groups.is_empty() %}
+  <p class="section-intro">No writing is published yet.</p>
+  {% else %}
   <p class="section-intro">
     Notes on the homelab, networking, Linux, and a bit of defensive security.
     Mostly what broke and how I worked through it.
@@ -22,5 +25,6 @@
     </ul>
   </section>
   {% endfor %}
+  {% endif %}
 </section>
 {% endblock %}

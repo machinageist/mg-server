@@ -132,10 +132,6 @@ The suite's documentation and every application's source are public, in the
 geistos repository. An application stays public only while I can defend what is
 in it.
 
-## Related writing
-
-- [Markdown is the database](/blog/markdown-is-the-database) — why mg-vault's
-  SQLite index is disposable, and what it took to keep it that way.
 
 ## Source
 

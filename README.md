@@ -20,8 +20,7 @@ does what this site needs:
 
 - It hosts the portfolio, with the homelab, networking, and Linux work and the
   evidence for each.
-- It publishes technical writeups with the commands I ran and how I checked the
-  result.
+- It has a Writing section, with no posts currently published.
 
 The lessons on this site are AI-written with my direction and approval. The
 interactive study tools are AI-assisted. The site says so on its `/disclosures` page.
@@ -51,10 +50,7 @@ covers which claims the site makes and which it does not.
 ```text
 mg-server/
 ├── content
-│   ├── posts                # blog posts, grouped by pillar via `category` frontmatter
-│   │   ├── hosting-machinageist-dev.md
-│   │   ├── security-headers-on-machinageist-dev.md
-│   │   └── solarpunk-is-an-operations-question.md
+│   ├── posts                # published posts, when present
 │   ├── pages                # curated education wiki (served at /learn)
 │   └── drafts                # unrouted — archived writing/portfolio text awaiting rewrite
 │       ├── port-scanner-in-rust.md
@@ -127,9 +123,7 @@ The public deployment follows a conventional private-origin pattern:
 Browser → managed edge → outbound private connector → reverse proxy → application
 ```
 
-This keeps the application origin separate from the browser-facing edge. The
-architecture, and how I verified it, are in
-["How machinageist.dev Is Hosted"](https://machinageist.dev/blog/hosting-machinageist-dev).
+This keeps the application origin separate from the browser-facing edge.
 
 ---
 
@@ -149,6 +143,4 @@ The app stamps several defensive HTTP response headers on every response (see
 - **X-Frame-Options: DENY** — blocks framing (clickjacking).
 
 These are a browser-side baseline for a personal site. They do not make the
-application secure on their own. The walkthrough, with live evidence, is in the
-["Security Headers on machinageist.dev"](https://machinageist.dev/blog/security-headers-on-machinageist-dev)
-post.
+application secure on their own.

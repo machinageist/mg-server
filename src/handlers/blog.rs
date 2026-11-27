@@ -190,4 +190,23 @@ mod tests {
         let other = groups.last().unwrap();
         assert_eq!(other.posts.len(), 2);
     }
+
+    #[test]
+    fn unpublished_fixture_still_renders_a_post_and_grouped_index() {
+        let posts = BlogPost::load_all(std::path::Path::new("tests/fixtures/writing")).unwrap();
+        let html = BlogPostTemplate {
+            post: posts[0].clone(),
+        }
+        .render()
+        .unwrap();
+        assert!(html.contains("Fixture heading"));
+        assert!(html.contains("Fixture body."));
+        let html = BlogListTemplate {
+            groups: group_by_pillar(posts),
+        }
+        .render()
+        .unwrap();
+        assert!(html.contains("/blog/fixture-post"));
+        assert!(!html.contains("No writing is published yet."));
+    }
 }

@@ -477,14 +477,37 @@ mod tests {
             );
         }
 
-        // Each surface is actually represented. Without this the corpus could
-        // quietly lose a whole collection and still pass everything above,
-        // which is how /labs shipped unsearchable the first time.
-        for kind in [DocKind::Post, DocKind::Page, DocKind::Lab, DocKind::Project] {
+        // The published Learn and Portfolio surfaces must remain searchable.
+        for kind in [DocKind::Page, DocKind::Project] {
             assert!(
                 index.docs.iter().any(|doc| doc.kind == kind),
                 "{kind:?} is missing from the corpus entirely"
             );
+        }
+
+        // Only the retired entries are excluded; future published posts and labs
+        // should remain eligible for indexing.
+        for (dir, kind) in [
+            ("content/drafts/writing", DocKind::Post),
+            ("content/drafts/labs", DocKind::Lab),
+        ] {
+            for entry in std::fs::read_dir(dir).expect("preserved drafts directory") {
+                let path = entry.expect("draft entry").path();
+                if path.extension().and_then(|ext| ext.to_str()) != Some("md") {
+                    continue;
+                }
+                let slug = path
+                    .file_stem()
+                    .and_then(|stem| stem.to_str())
+                    .expect("draft slug");
+                assert!(
+                    index
+                        .docs
+                        .iter()
+                        .all(|doc| doc.kind != kind || doc.slug != slug),
+                    "retired draft {slug} leaked into search"
+                );
+            }
         }
 
         // A /learn page marked draft: true is a 404 in production, so a result

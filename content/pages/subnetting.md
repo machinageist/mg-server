@@ -179,9 +179,6 @@ Objective 1.7 lists VLSM and CIDR under subnetting.
   that act on the boundary a mask defines.
 - [Routing technologies](/learn/routing-technologies) — what happens to a packet
   once the AND test says it belongs to someone else.
-- [Moving my homelab management network first](/blog/management-layer-first-network-migration)
-  — a subnet migration I performed, including the outage caused by systems still
-  referring to the old addresses.
 
 ## Sources and further reading
 

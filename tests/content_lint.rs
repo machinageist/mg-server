@@ -99,8 +99,17 @@ struct ContentFile {
 
 // Collect and parse every .md file in a content directory
 fn load_dir(dir: &str) -> Vec<ContentFile> {
-    let mut files: Vec<ContentFile> = fs::read_dir(dir)
-        .unwrap_or_else(|err| panic!("read {dir}: {err}"))
+    let entries = match fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(err)
+            if (dir == "content/labs" || dir == POSTS_DIR)
+                && err.kind() == std::io::ErrorKind::NotFound =>
+        {
+            return Vec::new();
+        }
+        Err(err) => panic!("read {dir}: {err}"),
+    };
+    let mut files: Vec<ContentFile> = entries
         .filter_map(|entry| {
             let path = entry.expect("dir entry").path();
             if path.extension().and_then(|e| e.to_str()) != Some("md") {
@@ -110,7 +119,10 @@ fn load_dir(dir: &str) -> Vec<ContentFile> {
         })
         .collect();
     files.sort_by(|a, b| a.slug.cmp(&b.slug));
-    assert!(!files.is_empty(), "{dir} has no Markdown files");
+    assert!(
+        dir == "content/labs" || dir == POSTS_DIR || !files.is_empty(),
+        "{dir} has no Markdown files"
+    );
     files
 }
 

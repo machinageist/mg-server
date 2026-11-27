@@ -313,6 +313,16 @@ mod tests {
         }
     }
 
+    #[test]
+    fn mu_card_renders_the_live_link() {
+        let html = PortfolioTemplate {
+            projects: project::all(),
+        }
+        .render()
+        .expect("portfolio renders");
+        assert!(html.contains("href=\"https://mu.machinageist.dev\""));
+    }
+
     // The authorship line shows only on a card whose entry sets it
     #[test]
     fn a_project_card_shows_authorship_only_when_set() {

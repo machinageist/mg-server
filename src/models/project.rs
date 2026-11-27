@@ -105,6 +105,17 @@ impl std::fmt::Display for ProjectStatus {
 pub fn all() -> Vec<Project> {
     vec![
         Project {
+            slug: "mu",
+            name: "mu",
+            description: "A terminal utility for reading documents and structured data, with formatted output \
+                          and a built-in pager.",
+            tags: &["rust", "terminal", "documents"],
+            url: Some("https://mu.machinageist.dev"),
+            status: ProjectStatus::Active,
+            doc: false,
+            authorship: None,
+        },
+        Project {
             slug: "mg-server",
             name: "mg-server",
             description: "The Rust/Axum app that serves this site: routes, Askama templates, flat-file Markdown, \
@@ -201,6 +212,17 @@ mod tests {
         assert!(!combined.contains("bug-bounty"));
         assert!(!combined.contains("red-team"));
         assert!(!combined.contains("offensive security"));
+    }
+
+    #[test]
+    fn mu_portfolio_card_links_to_the_live_site() {
+        let projects = all();
+        let mu = projects
+            .iter()
+            .find(|project| project.slug == "mu")
+            .expect("Mu portfolio entry");
+        assert_eq!(mu.url, Some("https://mu.machinageist.dev"));
+        assert!(!mu.doc, "the card should link directly to the live site");
     }
 
     #[test]

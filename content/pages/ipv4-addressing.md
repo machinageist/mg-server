@@ -216,9 +216,6 @@ recognize.
   that act on the network/host boundary this page describes.
 - [Routing technologies](/learn/routing-technologies) — what happens to a packet
   once it leaves its own subnet.
-- [Moving my homelab management network first](/blog/management-layer-first-network-migration)
-  — a subnet migration I performed, including the outage caused by systems still
-  referring to the old addresses.
 
 ## Sources and further reading
 

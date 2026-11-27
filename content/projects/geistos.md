@@ -146,10 +146,6 @@ the README is from several palettes ago. Neither is serious on its own. Together
 they are a reminder that the README can be wrong, and the code is what a reader
 can check.
 
-## Related writing
-
-- [Two renderers, one palette](/blog/two-renderers-one-palette) — how the shared
-  theme roster works, and the contrast check that gates it.
 
 ## Source
 

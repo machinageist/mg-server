@@ -47,6 +47,7 @@ impl LabsTemplate {
     }
 
     // Count every entry across the phases, for the intro line
+    #[cfg(test)]
     pub fn total(&self) -> usize {
         self.groups.iter().map(|group| group.labs.len()).sum()
     }
@@ -156,73 +157,76 @@ mod tests {
         labs_view().render().expect("labs template renders")
     }
 
-    fn render_detail(slug: &str) -> String {
-        lab_page_view(slug)
-            .unwrap_or_else(|err| panic!("{slug} must resolve: {err:?}"))
-            .render()
-            .expect("lab page template renders")
-    }
-
-    // The detail page carries the complete reference set, the way /learn/:slug
-    // carries the wiki, and marks the entry being read.
     #[test]
-    fn the_detail_sidebar_lists_every_lab_and_marks_exactly_one_active() {
-        let slug = "segmentation-lab";
-        let html = render_detail(slug);
-
-        for entry in lab::all() {
-            assert!(
-                html.contains(&format!("/labs/{}", entry.slug)),
-                "{} is in the model but not in the detail sidebar",
-                entry.slug
-            );
-            assert!(
-                html.contains(entry.name),
-                "{} is linked in the sidebar with no label",
-                entry.slug
-            );
-        }
-
-        assert_eq!(
-            html.matches("class=\"active\"").count(),
-            1,
-            "exactly one sidebar entry should be active"
-        );
+    fn detail_template_preserves_navigation_and_heading_links() {
+        let lab = Lab {
+            slug: "segmentation-lab",
+            name: "Test exercise",
+            why: "Test fixture",
+            phase: Phase::NetworkDesign,
+        };
+        let page = Page::find(&PathBuf::from("content/drafts/labs"), lab.slug)
+            .expect("preserved fixture parses");
+        let outline = page.outline.clone();
+        assert!(!outline.is_empty());
+        let view = LabPageTemplate {
+            groups: vec![PhaseGroup {
+                label: lab.phase.label(),
+                blurb: "Test group",
+                labs: vec![lab.clone()],
+            }],
+            lab,
+            page,
+            outline,
+        };
+        let html = view.render().expect("detail template renders");
+        assert_eq!(html.matches("class=\"active\"").count(), 1);
         let active = html
             .split("<li class=\"active\">")
             .nth(1)
-            .and_then(|rest| rest.split("</li>").next())
-            .expect("an active sidebar entry should exist");
-        assert!(
-            active.contains(&format!("/labs/{slug}")),
-            "the active entry should be the lab being read"
-        );
+            .and_then(|part| part.split("</li>").next())
+            .expect("active entry");
+        assert!(active.contains("/labs/segmentation-lab"));
+        assert!(html.contains("lab-sidebar"));
+        assert!(html.contains("lab-contents"));
+        for heading in &view.outline {
+            assert!(html.contains(&format!("href=\"#{}\"", heading.id)));
+            assert!(html.contains(&format!("id=\"{}\"", heading.id)));
+        }
     }
 
-    // The navigation replaced the contents list in the sidebar; it did not
-    // replace the contents list. Both are on the page, and every contents
-    // entry addresses a heading the document actually renders.
     #[test]
-    fn the_detail_page_keeps_its_contents_beside_the_navigation() {
-        let slug = "segmentation-lab";
-        let view = lab_page_view(slug).expect("the lab must resolve");
-        assert!(!view.outline.is_empty(), "the procedure has sections");
-        let html = render_detail(slug);
-
-        assert!(html.contains("lab-sidebar"), "missing the labs navigation");
-        assert!(html.contains("lab-contents"), "missing the contents list");
-        for heading in &view.outline {
+    fn unpublished_labs_are_not_accessible() {
+        let slugs = [
+            "segmentation-topology",
+            "segmentation-prepare",
+            "segmentation-lab",
+            "segmentation-guest-trusted",
+            "segmentation-admin",
+            "segmentation-servers",
+            "segmentation-mgmt",
+            "firewall-policy",
+            "bastion-host",
+            "remote-access",
+            "container-host",
+            "media-service",
+            "lab-network",
+            "rhel-study-box",
+        ];
+        let html = render();
+        for slug in slugs {
             assert!(
-                html.contains(&format!("href=\"#{}\"", heading.id)),
-                "{:?} is missing from the contents list",
-                heading.text
+                matches!(lab_page_view(slug), Err(SiteError::PageNotFound(_))),
+                "{slug}"
             );
+            assert!(!html.contains(&format!("/labs/{slug}")));
             assert!(
-                html.contains(&format!("id=\"{}\"", heading.id)),
-                "the contents links to #{}, which the document does not render",
-                heading.id
+                PathBuf::from("content/drafts/labs")
+                    .join(format!("{slug}.md"))
+                    .is_file()
             );
         }
+        assert!(html.contains("No labs are published yet"));
     }
 
     #[test]
@@ -279,7 +283,7 @@ mod tests {
             Page::find(&dir, slug).unwrap_or_else(|err| panic!("{slug} does not parse: {err:?}"));
         }
 
-        for entry in std::fs::read_dir(&dir).expect("read content/labs") {
+        for entry in std::fs::read_dir(&dir).into_iter().flatten() {
             let path = entry.expect("dir entry").path();
             if path.extension().and_then(|e| e.to_str()) != Some("md") {
                 continue;
@@ -301,35 +305,6 @@ mod tests {
                 !rendered.contains(stage),
                 "{stage} is recovery work — covered by the blog post, not queued here"
             );
-        }
-    }
-
-    #[test]
-    fn the_page_reads_as_reference_material_not_live_status() {
-        let rendered = render();
-        let body = rendered
-            .split_once("<main")
-            .map(|(_, rest)| rest)
-            .expect("layout always renders a <main>");
-
-        assert!(body.contains("reusable planning exercises"));
-        assert!(body.contains("procedure"));
-        assert!(body.contains("verification"));
-        assert!(body.contains("conditions"));
-        assert!(body.contains("evidence"));
-        assert!(body.contains("inventory"));
-        assert!(!body.contains("Blocked by"));
-        assert!(!body.contains("recovery exit gate"));
-        assert!(!body.contains("runbooks/"));
-        assert!(!body.contains("Completed project"));
-        assert!(!body.contains("case study"));
-        for banned in [
-            "penetration test",
-            "red team",
-            "offensive security",
-            "SOC analyst",
-        ] {
-            assert!(!body.contains(banned), "page copy claims {banned:?}");
         }
     }
 

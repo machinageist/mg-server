@@ -10,14 +10,11 @@
 //
 // Notes:       A page with `draft: true` in its frontmatter is registered in
 //              SIDEBAR like any other, but it is left out of every sidebar
-//              view and out of search, and a release build answers its URL
+//              and out of search, and a release build answers its URL
 //              with a 404. A debug build serves it by direct URL so it can be
 //              read while it is being written. Publishing is one frontmatter edit.
 //
-//              The sidebar has two views of the same pages: CCNA, which is the
-//              default, and Network+. Each lists the exam's domains in objective
-//              order and then every page that exam does not cover, so either
-//              view reaches the whole wiki.
+//              The sidebar groups published pages by subject.
 
 use crate::errors::SiteError;
 use crate::models::markdown::Heading;
@@ -26,7 +23,6 @@ use askama::Template;
 use askama_axum::IntoResponse;
 use axum::extract::Path as AxumPath;
 use axum::response::{Redirect, Response};
-use chrono::{NaiveDate, Utc};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -37,8 +33,7 @@ const OVERVIEW_SLUG: &str = "index";
 // to leave switched on, so a release build can never serve one
 const SERVE_DRAFTS: bool = cfg!(debug_assertions);
 
-// What kind of page a registered page is, which decides where a sidebar view
-// puts it when the exam being shown does not list it
+// Subject group for a registered page
 #[derive(Clone, Copy, PartialEq)]
 pub enum Group {
     Overview,
@@ -53,9 +48,9 @@ pub struct SidebarEntry {
     pub group: Group,
 }
 
-// Headings a sidebar view uses outside the exam's own domains
+// Sidebar subject headings
 const OVERVIEW_HEADING: &str = "Overview";
-const OFF_EXAM_HEADING: &str = "Not on this exam";
+const NETWORKING_HEADING: &str = "Networking";
 const LINUX_HEADING: &str = "Linux foundations";
 
 // Slugs retired when a page was split or renamed, and the page each now points at.
@@ -286,447 +281,10 @@ const SIDEBAR: &[SidebarEntry] = &[
     },
 ];
 
-// One page in an exam ordering, filed under the objective it maps to
-pub struct ExamEntry {
-    pub objective: &'static str,
-    pub slug: &'static str,
-}
-
-// One exam domain, with its pages in objective order
-pub struct ExamSection {
-    pub heading: &'static str,
-    pub entries: &'static [ExamEntry],
-}
-
-// Network+ N10-009 ordering. Every networking page maps to it, because the
-// notes these pages come from follow its objectives
-const NETWORK_PLUS: &[ExamSection] = &[
-    ExamSection {
-        heading: "1.0 Networking concepts",
-        entries: &[
-            ExamEntry {
-                objective: "1.1",
-                slug: "osi-model",
-            },
-            ExamEntry {
-                objective: "1.2",
-                slug: "network-appliances",
-            },
-            ExamEntry {
-                objective: "1.2",
-                slug: "content-delivery-networks",
-            },
-            ExamEntry {
-                objective: "1.2",
-                slug: "vpns-and-ipsec",
-            },
-            ExamEntry {
-                objective: "1.2",
-                slug: "quality-of-service",
-            },
-            ExamEntry {
-                objective: "1.3",
-                slug: "cloud-computing",
-            },
-            ExamEntry {
-                objective: "1.4",
-                slug: "network-protocols",
-            },
-            ExamEntry {
-                objective: "1.4",
-                slug: "traffic-types",
-            },
-            ExamEntry {
-                objective: "1.5",
-                slug: "transmission-media",
-            },
-            ExamEntry {
-                objective: "1.5",
-                slug: "wired-media",
-            },
-            ExamEntry {
-                objective: "1.5",
-                slug: "wireless-media",
-            },
-            ExamEntry {
-                objective: "1.5",
-                slug: "transceivers",
-            },
-            ExamEntry {
-                objective: "1.6",
-                slug: "network-topologies",
-            },
-            ExamEntry {
-                objective: "1.7",
-                slug: "ipv4-addressing",
-            },
-            ExamEntry {
-                objective: "1.7",
-                slug: "subnetting",
-            },
-            ExamEntry {
-                objective: "1.8",
-                slug: "ipv6-addressing",
-            },
-            ExamEntry {
-                objective: "1.8",
-                slug: "software-defined-networking",
-            },
-            ExamEntry {
-                objective: "1.8",
-                slug: "zero-trust-architecture",
-            },
-        ],
-    },
-    ExamSection {
-        heading: "2.0 Network implementation",
-        entries: &[
-            ExamEntry {
-                objective: "2.1",
-                slug: "routing-technologies",
-            },
-            ExamEntry {
-                objective: "2.2",
-                slug: "switching-technologies",
-            },
-            ExamEntry {
-                objective: "2.3",
-                slug: "wireless-technologies",
-            },
-            ExamEntry {
-                objective: "2.4",
-                slug: "physical-installations",
-            },
-        ],
-    },
-];
-
-// CCNA 200-301 v1.1 ordering. Pages whose material is not on the blueprint are
-// left out: content delivery networks, zero trust, and the Linux section
-// A page that spans several objectives is listed once, under the lowest one in
-// its main domain. troubleshooting-method has no v1.1 objective of its own
-const CCNA_V1_1: &[ExamSection] = &[
-    ExamSection {
-        heading: "1.0 Network fundamentals",
-        entries: &[
-            ExamEntry {
-                objective: "1.1",
-                slug: "network-appliances",
-            },
-            ExamEntry {
-                objective: "1.2",
-                slug: "network-topologies",
-            },
-            ExamEntry {
-                objective: "1.3",
-                slug: "transmission-media",
-            },
-            ExamEntry {
-                objective: "1.3",
-                slug: "wired-media",
-            },
-            ExamEntry {
-                objective: "1.3",
-                slug: "transceivers",
-            },
-            ExamEntry {
-                objective: "1.3",
-                slug: "physical-installations",
-            },
-            ExamEntry {
-                objective: "1.5",
-                slug: "osi-model",
-            },
-            ExamEntry {
-                objective: "1.6",
-                slug: "ipv4-addressing",
-            },
-            ExamEntry {
-                objective: "1.6",
-                slug: "subnetting",
-            },
-            ExamEntry {
-                objective: "1.8",
-                slug: "ipv6-addressing",
-            },
-            ExamEntry {
-                objective: "1.9",
-                slug: "traffic-types",
-            },
-            ExamEntry {
-                objective: "1.11",
-                slug: "wireless-media",
-            },
-            ExamEntry {
-                objective: "1.11",
-                slug: "wireless-technologies",
-            },
-            ExamEntry {
-                objective: "1.12",
-                slug: "cloud-computing",
-            },
-            ExamEntry {
-                objective: "1.13",
-                slug: "ethernet-and-arp",
-            },
-        ],
-    },
-    ExamSection {
-        heading: "2.0 Network access",
-        entries: &[
-            ExamEntry {
-                objective: "2.1",
-                slug: "switching-technologies",
-            },
-            ExamEntry {
-                objective: "2.4",
-                slug: "etherchannel",
-            },
-            ExamEntry {
-                objective: "2.5",
-                slug: "spanning-tree",
-            },
-        ],
-    },
-    ExamSection {
-        heading: "3.0 IP connectivity",
-        entries: &[
-            ExamEntry {
-                objective: "3.1",
-                slug: "routing-technologies",
-            },
-            ExamEntry {
-                objective: "3.4",
-                slug: "ospf",
-            },
-            ExamEntry {
-                objective: "3.5",
-                slug: "first-hop-redundancy",
-            },
-        ],
-    },
-    ExamSection {
-        heading: "4.0 IP services",
-        entries: &[
-            ExamEntry {
-                objective: "4.1",
-                slug: "nat",
-            },
-            ExamEntry {
-                objective: "4.2",
-                slug: "device-management-protocols",
-            },
-            ExamEntry {
-                objective: "4.3",
-                slug: "network-protocols",
-            },
-            ExamEntry {
-                objective: "4.3",
-                slug: "dhcp-and-dns-services",
-            },
-            ExamEntry {
-                objective: "4.7",
-                slug: "quality-of-service",
-            },
-        ],
-    },
-    ExamSection {
-        heading: "5.0 Security fundamentals",
-        entries: &[
-            ExamEntry {
-                objective: "5.3",
-                slug: "securing-device-access",
-            },
-            ExamEntry {
-                objective: "5.5",
-                slug: "vpns-and-ipsec",
-            },
-            ExamEntry {
-                objective: "5.6",
-                slug: "access-control-lists",
-            },
-            ExamEntry {
-                objective: "5.7",
-                slug: "layer-2-security",
-            },
-        ],
-    },
-    ExamSection {
-        heading: "6.0 Automation and programmability",
-        entries: &[
-            ExamEntry {
-                objective: "6.2",
-                slug: "software-defined-networking",
-            },
-            ExamEntry {
-                objective: "6.4",
-                slug: "ai-in-network-operations",
-            },
-            ExamEntry {
-                objective: "6.5",
-                slug: "rest-json-and-config-management",
-            },
-        ],
-    },
-];
-
-// CCNA 200-301 v2.0 ordering. v2.0 also drops topologies, the OSI model as a
-// TCP-versus-UDP objective, traffic types, and QoS
-// ethernet-and-arp is left out: v2.0 has no objective for switching concepts.
-// Numbers were checked against Cisco's v2.0 exam topics PDF on 2026-10-04
-const CCNA_V2_0: &[ExamSection] = &[
-    ExamSection {
-        heading: "1.0 Network infrastructure and connectivity",
-        entries: &[
-            ExamEntry {
-                objective: "1.1",
-                slug: "transmission-media",
-            },
-            ExamEntry {
-                objective: "1.1",
-                slug: "wired-media",
-            },
-            ExamEntry {
-                objective: "1.1",
-                slug: "transceivers",
-            },
-            ExamEntry {
-                objective: "1.1",
-                slug: "physical-installations",
-            },
-            ExamEntry {
-                objective: "1.2",
-                slug: "cloud-computing",
-            },
-            ExamEntry {
-                objective: "1.3",
-                slug: "ipv4-addressing",
-            },
-            ExamEntry {
-                objective: "1.3",
-                slug: "subnetting",
-            },
-            ExamEntry {
-                objective: "1.4",
-                slug: "ipv6-addressing",
-            },
-            ExamEntry {
-                objective: "1.5",
-                slug: "wireless-media",
-            },
-            ExamEntry {
-                objective: "1.5",
-                slug: "wireless-technologies",
-            },
-            ExamEntry {
-                objective: "1.7",
-                slug: "dhcp-and-dns-services",
-            },
-        ],
-    },
-    ExamSection {
-        heading: "2.0 Switching and network access",
-        entries: &[
-            ExamEntry {
-                objective: "2.1",
-                slug: "switching-technologies",
-            },
-            ExamEntry {
-                objective: "2.1",
-                slug: "etherchannel",
-            },
-            ExamEntry {
-                objective: "2.2",
-                slug: "network-appliances",
-            },
-            ExamEntry {
-                objective: "2.4",
-                slug: "troubleshooting-method",
-            },
-            ExamEntry {
-                objective: "2.5",
-                slug: "spanning-tree",
-            },
-        ],
-    },
-    ExamSection {
-        heading: "3.0 IP routing",
-        entries: &[
-            ExamEntry {
-                objective: "3.1",
-                slug: "routing-technologies",
-            },
-            ExamEntry {
-                objective: "3.3",
-                slug: "ospf",
-            },
-            ExamEntry {
-                objective: "3.4",
-                slug: "first-hop-redundancy",
-            },
-        ],
-    },
-    ExamSection {
-        heading: "4.0 Network services and security",
-        entries: &[
-            ExamEntry {
-                objective: "4.1",
-                slug: "securing-device-access",
-            },
-            ExamEntry {
-                objective: "4.3",
-                slug: "nat",
-            },
-            ExamEntry {
-                objective: "4.4",
-                slug: "network-protocols",
-            },
-            ExamEntry {
-                objective: "4.5",
-                slug: "vpns-and-ipsec",
-            },
-            ExamEntry {
-                objective: "4.6",
-                slug: "access-control-lists",
-            },
-            ExamEntry {
-                objective: "4.7",
-                slug: "layer-2-security",
-            },
-        ],
-    },
-    ExamSection {
-        heading: "5.0 AI, network operations, and management",
-        entries: &[
-            ExamEntry {
-                objective: "5.1",
-                slug: "ai-in-network-operations",
-            },
-            ExamEntry {
-                objective: "5.3",
-                slug: "software-defined-networking",
-            },
-            ExamEntry {
-                objective: "5.4",
-                slug: "device-management-protocols",
-            },
-            ExamEntry {
-                objective: "5.5",
-                slug: "rest-json-and-config-management",
-            },
-        ],
-    },
-];
-
-// First day CCNA 200-301 v2.0 is delivered. v1.1's last day is the day before,
-// and the CCNA ordering switches blueprints on this date without a redeploy
-const CCNA_V2_FIRST_DAY: (i32, u32, u32) = (2027, 2, 3);
-
-// One link in a rendered sidebar ordering. Exam orderings carry the objective
+// One link in the rendered sidebar
 pub struct NavEntry {
     pub slug: &'static str,
     pub label: &'static str,
-    pub objective: Option<&'static str>,
     // The page's main sections, shown when the entry is expanded
     pub anchors: Vec<Heading>,
 }
@@ -775,19 +333,11 @@ impl NavSection {
     }
 }
 
-// One of the sidebar views the toggle switches between
-pub struct NavView {
-    pub key: &'static str,
-    pub name: &'static str,
-    pub notes: Vec<String>,
-    pub sections: Vec<NavSection>,
-}
-
 #[derive(Template)]
 #[template(path = "wiki_page.html")]
 pub struct WikiPageTemplate {
     pub page: Page,
-    pub views: Vec<NavView>,
+    pub sections: Vec<NavSection>,
     pub active_slug: &'static str,
 }
 
@@ -829,115 +379,38 @@ async fn render_for_slug(slug: &'static str) -> Result<WikiPageTemplate, SiteErr
     let page = Page::find(&pages_dir, slug)?;
     Ok(WikiPageTemplate {
         page,
-        views: nav_views(Utc::now().date_naive(), &draft_slugs()),
+        sections: nav_sections(&draft_slugs()),
         active_slug: slug,
     })
 }
 
-// Pick the CCNA blueprint that is live on a given day, with its version name
-fn ccna_blueprint(today: NaiveDate) -> (&'static str, &'static [ExamSection]) {
-    let (year, month, day) = CCNA_V2_FIRST_DAY;
-    let first_day = NaiveDate::from_ymd_opt(year, month, day).expect("cutover date is valid");
-    if today >= first_day {
-        ("v2.0", CCNA_V2_0)
-    } else {
-        ("v1.1", CCNA_V1_1)
-    }
-}
-
-// Build the CCNA and Network+ views of the sidebar. CCNA is first, which makes
-// it the view that shows by default and with JavaScript off. Draft pages are
-// left out of both
-fn nav_views(today: NaiveDate, drafts: &[&str]) -> Vec<NavView> {
-    let (version, ccna) = ccna_blueprint(today);
+// Build a single subject-based navigation, excluding drafts.
+fn nav_sections(drafts: &[&str]) -> Vec<NavSection> {
     let anchors = page_anchors(drafts);
-    vec![
-        exam_view(
-            "ccna",
-            "CCNA",
-            &format!("CCNA 200-301 {version}"),
-            ccna,
-            drafts,
-            &anchors,
-        ),
-        exam_view(
-            "netplus",
-            "Network+",
-            "Network+ N10-009",
-            NETWORK_PLUS,
-            drafts,
-            &anchors,
-        ),
+    [
+        (Group::Overview, OVERVIEW_HEADING),
+        (Group::Networking, NETWORKING_HEADING),
+        (Group::Linux, LINUX_HEADING),
     ]
-}
-
-// Build one sidebar view: the overview, the exam's domains in objective order,
-// then every other published page, so each view reaches the whole wiki
-fn exam_view(
-    key: &'static str,
-    name: &'static str,
-    exam: &str,
-    sections: &'static [ExamSection],
-    drafts: &[&str],
-    anchors: &HashMap<&'static str, Vec<Heading>>,
-) -> NavView {
-    let listed: Vec<&str> = sections
-        .iter()
-        .flat_map(|section| section.entries.iter().map(|entry| entry.slug))
-        .collect();
-
-    // Registered pages of one group that the exam does not list
-    let unlisted = |group: Group, heading: &'static str| NavSection {
-        heading,
-        entries: SIDEBAR
+    .into_iter()
+    .filter_map(|(group, heading)| {
+        let mut entries: Vec<NavEntry> = SIDEBAR
             .iter()
-            .filter(|entry| entry.group == group)
-            .filter(|entry| !listed.contains(&entry.slug) && !drafts.contains(&entry.slug))
+            .filter(|entry| entry.group == group && !drafts.contains(&entry.slug))
             .map(|entry| NavEntry {
                 slug: entry.slug,
                 label: entry.label,
-                objective: None,
                 anchors: anchors.get(entry.slug).cloned().unwrap_or_default(),
             })
-            .collect(),
-    };
-
-    let domains = sections.iter().map(|section| NavSection {
-        heading: section.heading,
-        entries: section
-            .entries
-            .iter()
-            .filter(|entry| !drafts.contains(&entry.slug))
-            .map(|entry| NavEntry {
-                slug: entry.slug,
-                label: sidebar_label(entry.slug).unwrap_or(entry.slug),
-                objective: Some(entry.objective),
-                anchors: anchors.get(entry.slug).cloned().unwrap_or_default(),
-            })
-            .collect(),
-    });
-
-    NavView {
-        key,
-        name,
-        notes: vec![format!("Pages on {exam}, by objective.")],
-        sections: std::iter::once(unlisted(Group::Overview, OVERVIEW_HEADING))
-            .chain(domains)
-            .chain([
-                unlisted(Group::Networking, OFF_EXAM_HEADING),
-                unlisted(Group::Linux, LINUX_HEADING),
-            ])
-            .filter(|section| !section.entries.is_empty())
-            .collect(),
-    }
-}
-
-// Look up a page's sidebar label, so exam orderings never restate one
-fn sidebar_label(slug: &str) -> Option<&'static str> {
-    SIDEBAR
-        .iter()
-        .find(|entry| entry.slug == slug)
-        .map(|entry| entry.label)
+            .collect();
+        entries.sort_by_key(|entry| entry.label.to_ascii_lowercase());
+        if entries.is_empty() {
+            None
+        } else {
+            Some(NavSection { heading, entries })
+        }
+    })
+    .collect()
 }
 
 // Permanently redirect the legacy /wiki root to /learn
@@ -1005,7 +478,7 @@ mod tests {
             Page::find(&PathBuf::from(PAGES_DIR), OVERVIEW_SLUG).expect("overview page must exist");
         let html = WikiPageTemplate {
             page,
-            views: nav_views(before_cutover(), &[]),
+            sections: nav_sections(&[]),
             active_slug: OVERVIEW_SLUG,
         }
         .render()
@@ -1036,34 +509,25 @@ mod tests {
         let page = Page::find(&PathBuf::from(PAGES_DIR), slug).expect("OSI page must exist");
         let html = WikiPageTemplate {
             page,
-            views: nav_views(before_cutover(), &[]),
+            sections: nav_sections(&[]),
             active_slug: slug,
         }
         .render()
         .expect("template renders");
-        // The page is in both views. Each marks exactly one entry
-        // active, and that entry's <li> wraps the OSI-model link.
-        for view in ["ccna", "netplus"] {
-            let block = html
-                .split(&format!("data-view=\"{view}\""))
-                .nth(1)
-                .and_then(|rest| rest.split("data-view=").next())
-                .unwrap_or_else(|| panic!("the {view} ordering should render"));
-            assert_eq!(
-                block.matches("class=\"active\"").count(),
-                1,
-                "exactly one entry should be active in the {view} ordering"
-            );
-            let active_li = block
-                .split("<li class=\"active\">")
-                .nth(1)
-                .and_then(|rest| rest.split("</li>").next())
-                .expect("an active sidebar entry should exist");
-            assert!(
-                active_li.contains("/learn/osi-model"),
-                "expected OSI model to be the active entry in the {view} ordering"
-            );
-        }
+        assert_eq!(html.matches("class=\"active\"").count(), 1);
+        let active = html
+            .split("<li class=\"active\">")
+            .nth(1)
+            .expect("active entry");
+        assert!(
+            active
+                .split("</li>")
+                .next()
+                .unwrap()
+                .contains("/learn/osi-model")
+        );
+        assert!(!html.contains("data-view="));
+        assert!(!html.contains("learn-order.js"));
     }
 
     // End-to-end guard for the heading-anchor pass in models::markdown: a real
@@ -1076,7 +540,7 @@ mod tests {
         let page = Page::find(&PathBuf::from(PAGES_DIR), slug).expect("OSI page must exist");
         let html = WikiPageTemplate {
             page,
-            views: nav_views(before_cutover(), &[]),
+            sections: nav_sections(&[]),
             active_slug: slug,
         }
         .render()
@@ -1103,10 +567,10 @@ mod tests {
     fn sidebar_entries_expand_to_the_page_sections() {
         let slug = "osi-model";
         let page = Page::find(&PathBuf::from(PAGES_DIR), slug).expect("OSI page must exist");
-        let views = nav_views(before_cutover(), &[]);
+        let sections = nav_sections(&[]);
         let html = WikiPageTemplate {
             page,
-            views,
+            sections,
             active_slug: slug,
         }
         .render()
@@ -1118,25 +582,24 @@ mod tests {
             html.contains("href=\"/learn#"),
             "the overview links from the wiki root"
         );
-        // One open entry in each of the two views
+        // Only the active entry starts open
         assert_eq!(
             html.matches("<details class=\"wiki-entry\" open>").count(),
-            2
+            1
         );
-        assert!(html.matches("<details class=\"wiki-entry\">").count() > 40);
+        assert!(html.matches("<details class=\"wiki-entry\">").count() > 15);
         // The group holding this page is open, and a group that does not
         // hold it is collapsed
-        let ccna = html
-            .split("data-view=\"ccna\"")
-            .nth(1)
-            .and_then(|rest| rest.split("data-view=").next())
-            .expect("the CCNA view renders");
-        let open_group = ccna
+        let open_group = html
             .split("<details class=\"wiki-section\" open>")
-            .find(|group| group.contains("1.0 Network fundamentals"))
+            .find(|group| {
+                group
+                    .trim_start()
+                    .starts_with("<summary><h2>Networking</h2>")
+            })
             .expect("the group holding the page is open");
         assert!(open_group.contains("<li class=\"active\">"));
-        assert!(ccna.contains("<details class=\"wiki-section\">"));
+        assert!(html.contains("<details class=\"wiki-section\">"));
         // Subsections are left to the page
         assert!(!html.contains("href=\"/learn/subnetting#ccna-200-301\""));
     }
@@ -1156,242 +619,40 @@ mod tests {
         }
     }
 
-    // A fixed day on the v1.1 side of the CCNA cutover, so tests do not change
-    // behavior when the calendar does
-    fn before_cutover() -> NaiveDate {
-        NaiveDate::from_ymd_opt(2026, 9, 25).expect("valid date")
-    }
-
-    // Split an objective like "1.11" into (1, 11) so it sorts numerically
-    fn objective_key(objective: &str) -> (u32, u32) {
-        let (domain, item) = objective
-            .split_once('.')
-            .unwrap_or_else(|| panic!("objective {objective} is not domain.item"));
-        (
-            domain.parse().expect("numeric domain"),
-            item.parse().expect("numeric item"),
-        )
-    }
-
-    const EXAM_ORDERINGS: &[(&str, &[ExamSection])] = &[
-        ("Network+ N10-009", NETWORK_PLUS),
-        ("CCNA v1.1", CCNA_V1_1),
-        ("CCNA v2.0", CCNA_V2_0),
-    ];
-
-    // An exam ordering can only point at published pages, each once, filed
-    // under the right domain and in objective order
     #[test]
-    fn exam_orderings_list_published_pages_once_in_objective_order() {
-        for (exam, sections) in EXAM_ORDERINGS {
-            let mut seen = Vec::new();
-            let mut previous = (0, 0);
-            for section in *sections {
-                let domain: u32 = section
-                    .heading
-                    .split('.')
-                    .next()
-                    .and_then(|d| d.parse().ok())
-                    .unwrap_or_else(|| panic!("{exam}: heading {} has no domain", section.heading));
-                for entry in section.entries {
-                    assert!(
-                        lookup_sidebar_slug(entry.slug).is_some() && entry.slug != OVERVIEW_SLUG,
-                        "{exam}: {} is not a published topic page",
-                        entry.slug
-                    );
-                    assert!(
-                        !seen.contains(&entry.slug),
-                        "{exam}: {} is listed twice",
-                        entry.slug
-                    );
-                    seen.push(entry.slug);
-                    let key = objective_key(entry.objective);
-                    assert_eq!(
-                        key.0, domain,
-                        "{exam}: {} is filed under the wrong domain",
-                        entry.slug
-                    );
-                    assert!(
-                        key >= previous,
-                        "{exam}: {} is out of objective order",
-                        entry.slug
-                    );
-                    previous = key;
-                }
-            }
-        }
-    }
-
-    // Every networking page maps to Network+, because the notes follow its
-    // objectives. Pages that cite the Network+ textbook must appear there
-    #[test]
-    fn network_plus_ordering_covers_every_networking_page() {
-        let listed: Vec<&str> = NETWORK_PLUS
+    fn subject_sidebar_lists_every_published_page_once() {
+        let sections = nav_sections(&draft_slugs());
+        assert_eq!(
+            sections.iter().map(|s| s.heading).collect::<Vec<_>>(),
+            [OVERVIEW_HEADING, NETWORKING_HEADING, LINUX_HEADING]
+        );
+        let mut listed: Vec<_> = sections
             .iter()
-            .flat_map(|section| section.entries.iter().map(|entry| entry.slug))
+            .flat_map(|s| s.entries.iter().map(|e| e.slug))
             .collect();
-        for slug in sidebar_slugs() {
-            if slug == OVERVIEW_SLUG {
-                continue;
-            }
-            let body = std::fs::read_to_string(format!("{PAGES_DIR}/{slug}.md"))
-                .expect("every sidebar page exists");
-            let networking = body.contains("Ian Neil");
-            assert_eq!(
-                listed.contains(&slug),
-                networking,
-                "{slug}: the Network+ ordering should list exactly the networking pages"
-            );
-        }
-    }
-
-    // The exam orderings leave out what the exam does not cover
-    #[test]
-    fn ccna_orderings_leave_out_material_off_the_blueprint() {
-        for sections in [CCNA_V1_1, CCNA_V2_0] {
-            for section in sections {
-                for entry in section.entries {
-                    assert!(
-                        !entry.slug.starts_with("linux-")
-                            && entry.slug != "content-delivery-networks"
-                            && entry.slug != "zero-trust-architecture",
-                        "{} is not on the CCNA blueprint",
-                        entry.slug
-                    );
-                }
-            }
-        }
-    }
-
-    // The CCNA ordering follows whichever blueprint is being delivered that day
-    #[test]
-    fn ccna_ordering_switches_to_v2_on_its_first_day() {
-        let last_v1 = NaiveDate::from_ymd_opt(2027, 2, 2).expect("valid date");
-        let first_v2 = NaiveDate::from_ymd_opt(2027, 2, 3).expect("valid date");
-        assert_eq!(ccna_blueprint(last_v1).0, "v1.1");
-        assert_eq!(ccna_blueprint(first_v2).0, "v2.0");
-    }
-
-    // Find the heading a page sits under in one view
-    fn heading_of(views: &[NavView], key: &str, slug: &str) -> Option<&'static str> {
-        views
-            .iter()
-            .find(|view| view.key == key)
-            .expect("view exists")
-            .sections
-            .iter()
-            .find(|section| section.entries.iter().any(|entry| entry.slug == slug))
-            .map(|section| section.heading)
-    }
-
-    // A page the exam does not cover is still in that view, under a heading
-    // that says so, and a Linux page is under its own
-    #[test]
-    fn a_page_off_an_exam_is_listed_under_a_heading_that_says_so() {
-        let views = nav_views(before_cutover(), &[]);
-        let cdn = "content-delivery-networks";
-        assert_eq!(heading_of(&views, "ccna", cdn), Some(OFF_EXAM_HEADING));
-        assert_eq!(
-            heading_of(&views, "netplus", cdn),
-            Some("1.0 Networking concepts")
-        );
-        for key in ["ccna", "netplus"] {
-            assert_eq!(heading_of(&views, key, "linux-shell"), Some(LINUX_HEADING));
-            assert_eq!(
-                heading_of(&views, key, OVERVIEW_SLUG),
-                Some(OVERVIEW_HEADING)
-            );
-        }
-    }
-
-    // The overview group is the wiki's front page and nothing else. A topic
-    // page filed there would show beside it instead of under "Not on this
-    // exam" in a view whose exam does not list it
-    #[test]
-    fn only_the_front_page_is_in_the_overview_group() {
-        for entry in SIDEBAR {
-            assert_eq!(
-                entry.group == Group::Overview,
-                entry.slug == OVERVIEW_SLUG,
-                "{} is in the wrong group",
-                entry.slug
-            );
-        }
-        // v2.0 drops the OSI model, so that view lists it as off the exam
-        let after_cutover = NaiveDate::from_ymd_opt(2027, 2, 3).expect("valid date");
-        let views = nav_views(after_cutover, &[]);
-        assert_eq!(
-            heading_of(&views, "ccna", "osi-model"),
-            Some(OFF_EXAM_HEADING)
-        );
-    }
-
-    // CCNA is the main way through the wiki, so it is the first view, which
-    // the stylesheet shows by default and with JavaScript off. Both views
-    // must reach every published page, each exactly once
-    #[test]
-    fn each_view_lists_every_published_page_once_and_ccna_leads() {
-        let drafts = draft_slugs();
-        let views = nav_views(before_cutover(), &drafts);
-        assert_eq!(
-            views.iter().map(|view| view.key).collect::<Vec<_>>(),
-            ["ccna", "netplus"]
-        );
         let mut published = published_slugs();
+        listed.sort_unstable();
         published.sort_unstable();
-        for view in &views {
-            let mut listed: Vec<&str> = view
-                .sections
-                .iter()
-                .flat_map(|section| section.entries.iter().map(|entry| entry.slug))
-                .collect();
-            listed.sort_unstable();
-            assert_eq!(
-                listed, published,
-                "{}: the view should list each published page exactly once",
-                view.key
-            );
-        }
+        assert_eq!(listed, published);
+        assert!(sections[1].entries.iter().any(|e| e.slug == "osi-model"));
+        assert!(sections[2].entries.iter().any(|e| e.slug == "linux-shell"));
     }
 
-    // A draft is in no ordering, and a section it leaves empty is dropped
     #[test]
-    fn a_draft_page_is_left_out_of_every_ordering() {
-        // Treat a published page and the whole v1.1 3.0 domain as drafts, so
-        // that domain should go with them
-        let drafts = [
-            "osi-model",
-            "routing-technologies",
-            "ospf",
-            "first-hop-redundancy",
-        ];
-        for view in nav_views(before_cutover(), &drafts) {
-            for section in &view.sections {
-                assert!(
-                    !section.entries.is_empty(),
-                    "{}: {} was left empty instead of dropped",
-                    view.key,
-                    section.heading
-                );
-                for entry in &section.entries {
-                    assert!(
-                        !drafts.contains(&entry.slug),
-                        "{}: draft {} is listed",
-                        view.key,
-                        entry.slug
-                    );
-                }
-            }
-            if view.key == "ccna" {
-                assert!(
-                    !view
-                        .sections
-                        .iter()
-                        .any(|s| s.heading == "3.0 IP connectivity"),
-                    "a domain with only draft pages should not render"
-                );
-            }
-        }
+    fn draft_pages_and_empty_groups_are_excluded() {
+        let drafts: Vec<_> = SIDEBAR
+            .iter()
+            .filter(|e| e.group == Group::Linux)
+            .map(|e| e.slug)
+            .collect();
+        let sections = nav_sections(&drafts);
+        assert!(!sections.iter().any(|s| s.heading == LINUX_HEADING));
+        assert!(
+            sections
+                .iter()
+                .flat_map(|s| &s.entries)
+                .all(|e| !drafts.contains(&e.slug))
+        );
     }
 
     // The gate itself, against a real draft on disk. A release build passes
@@ -1422,16 +683,12 @@ mod tests {
                 "{slug} is a draft and is offered"
             );
         }
-        let views = nav_views(before_cutover(), &drafts);
-        for view in &views {
-            for entry in view.sections.iter().flat_map(|s| s.entries.iter()) {
-                assert!(
-                    published.contains(&entry.slug),
-                    "{}: {} is not published",
-                    view.key,
-                    entry.slug
-                );
-            }
+        for entry in nav_sections(&drafts).iter().flat_map(|s| &s.entries) {
+            assert!(
+                published.contains(&entry.slug),
+                "{} is not published",
+                entry.slug
+            );
         }
     }
 

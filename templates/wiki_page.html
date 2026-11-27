@@ -1,29 +1,12 @@
 {% extends "base.html" %}
-{% block head_extra %}
-<script src="/static/js/learn-order.js?v={{ crate::assets::version() }}"></script>
-{% endblock %}
 {% block content %}
 <div class="wiki-layout">
   <aside class="wiki-sidebar" aria-label="Education wiki navigation">
     <details class="wiki-nav">
       <summary>Wiki navigation</summary>
       <nav>
-        {# Two views of the same pages. The server renders both and CSS shows
-           the CCNA view unless data-learn-order on <html> names the other,
-           which learn-order.js sets from the reader's last choice before first
-           paint. Without JavaScript the toggle stays hidden and CCNA shows. #}
-        <div class="wiki-order" role="group" aria-label="Order pages by" hidden>
-          {% for view in views %}
-          <button type="button" data-order="{{ view.key }}" aria-pressed="false">{{ view.name }}</button>
-          {% endfor %}
-        </div>
-
-        {% for view in views %}
-        <div class="wiki-view" data-view="{{ view.key }}">
-          {% for note in view.notes %}
-          <p class="wiki-view-note">{{ note }}</p>
-          {% endfor %}
-          {% for section in view.sections %}
+        <div class="wiki-view">
+          {% for section in sections %}
           {# Each group collapses. The one holding the page being read starts
              open, so the rest of the wiki stays a short list of headings. #}
           <details class="wiki-section"{% if section.starts_open(active_slug) %} open{% endif %}>
@@ -34,7 +17,7 @@
                 {# The marker expands the entry and the name is still a link to
                    the page. Native <details>, so it needs no script. #}
                 <details class="wiki-entry"{% if entry.slug == active_slug %} open{% endif %}>
-                  <summary><a href="{{ entry.href() }}">{% if let Some(objective) = entry.objective %}<span class="wiki-objective">{{ objective }}</span> {% endif %}{{ entry.label }}</a></summary>
+                  <summary><a href="{{ entry.href() }}">{{ entry.label }}</a></summary>
                   <ul class="wiki-anchors">
                     {% for heading in entry.anchors %}
                     <li><a href="{{ entry.href() }}#{{ heading.id }}">{{ heading.text }}</a></li>
@@ -47,7 +30,6 @@
           </details>
           {% endfor %}
         </div>
-        {% endfor %}
 
         {# Not part of SIDEBAR — its entries are /learn pages, guarded by the
            slug-agreement and orphan tests. These are sibling surfaces a reader

@@ -4,11 +4,11 @@
 <section class="labs-page">
   <h1>Labs</h1>
 
-  <p class="labs-lede">
-    {{ self.total() }} reusable planning exercises for network segmentation and
-    service placement. Each one covers the procedure, verification, stop
-    conditions, and the evidence that should exist before a change is accepted.
-  </p>
+  {% if groups.is_empty() %}
+  <p class="labs-lede">No labs are published yet. This section will feature bounded experiments and their observed results.</p>
+  {% else %}
+  <p class="labs-lede">Experiments, verification, and observed results.</p>
+  {% endif %}
 
   {% for group in groups %}
   <section class="labs-phase" aria-labelledby="phase-{{ loop.index }}">

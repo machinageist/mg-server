@@ -351,11 +351,6 @@ the model:
 8. Separate what the output proves from what you infer about infrastructure you cannot
    inspect.
 
-For this site, the [hosting walkthrough](/blog/hosting-machinageist-dev) follows a real
-request through DNS, Cloudflare's edge, a tunnel, Caddy, systemd, and the Rust
-application. The OSI model classifies the functions; the captured commands provide
-the evidence.
-
 ## Exam key points
 
 Where this page's material shows up in the exam objectives, and what each exam

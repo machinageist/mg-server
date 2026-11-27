@@ -96,3 +96,67 @@ pub fn build(state: AppState) -> Router {
         // Log every request: method, path, status code, response time
         .layer(TraceLayer::new_for_http())
 }
+
+#[cfg(test)]
+mod blog_publication_tests {
+    use super::*;
+    use axum::body::{Body, to_bytes};
+    use axum::http::{Request, StatusCode};
+    use tower::ServiceExt;
+
+    const RETIRED: [&str; 6] = [
+        "hosting-machinageist-dev",
+        "security-headers-on-machinageist-dev",
+        "management-layer-first-network-migration",
+        "markdown-is-the-database",
+        "two-renderers-one-palette",
+        "solarpunk-is-an-operations-question",
+    ];
+
+    async fn get(app: &Router, uri: &str) -> (StatusCode, String) {
+        let response = app
+            .clone()
+            .oneshot(Request::get(uri).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        let status = response.status();
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        (status, String::from_utf8(body.to_vec()).unwrap())
+    }
+
+    #[tokio::test]
+    async fn retired_writing_is_not_public() {
+        let app = build(AppState::new());
+        for slug in RETIRED {
+            assert!(std::path::Path::new(&format!("content/drafts/writing/{slug}.md")).is_file());
+            assert_eq!(
+                get(&app, &format!("/blog/{slug}")).await.0,
+                StatusCode::NOT_FOUND,
+                "{slug}"
+            );
+        }
+        for uri in [
+            "/",
+            "/blog",
+            "/search?q=hosting",
+            "/search?q=security",
+            "/search?q=network",
+            "/search?q=markdown",
+            "/search?q=palette",
+            "/search?q=solarpunk",
+        ] {
+            let (status, body) = get(&app, uri).await;
+            assert_eq!(status, StatusCode::OK, "{uri}");
+            for slug in RETIRED {
+                assert!(
+                    !body.contains(&format!("/blog/{slug}")),
+                    "{uri} exposes {slug}"
+                );
+            }
+        }
+        let (_, blog) = get(&app, "/blog").await;
+        assert!(blog.contains("No writing is published yet."));
+        let (_, home) = get(&app, "/").await;
+        assert!(!home.contains("Latest writing"));
+    }
+}

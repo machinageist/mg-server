@@ -69,14 +69,14 @@ pub const SURFACES: &[Surface] = &[
     Surface {
         path: "/labs",
         label: "Labs",
-        blurb: "What I plan to build next in the homelab, each with a step-by-step plan you could follow.",
+        blurb: "A home for experiments and observed results; no labs are published yet.",
         section: "labs",
         in_nav: true,
     },
     Surface {
         path: "/blog",
         label: "Writing",
-        blurb: "Writeups of work on the lab, including the outages.",
+        blurb: "Writing; no posts are published yet.",
         section: "writing",
         in_nav: true,
     },

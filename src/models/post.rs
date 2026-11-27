@@ -118,20 +118,18 @@ impl BlogPost {
     // Scan directory for .md files, parse each, sort by date descending
     pub fn load_all(dir: &Path) -> Result<Vec<Self>, SiteError> {
         // Collect file paths for all .md files in directory
-        let mut posts = fs::read_dir(dir)?
-            .filter_map(|entry| {
-                let entry = entry.ok()?;
-                let path = entry.path();
-                // Skip non-.md files silently
-                if path.extension()?.to_str()? == "md" {
-                    Some(path)
-                } else {
-                    None
-                }
-            })
-            // Parse each file — collect propagates the first Err if any file fails
-            .map(|path| BlogPost::from_file(&path))
-            .collect::<Result<Vec<_>, _>>()?;
+        let entries = match fs::read_dir(dir) {
+            Ok(entries) => entries,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(error) => return Err(error.into()),
+        };
+        let mut posts = Vec::new();
+        for entry in entries {
+            let path = entry?.path();
+            if path.extension().and_then(|ext| ext.to_str()) == Some("md") {
+                posts.push(BlogPost::from_file(&path)?);
+            }
+        }
 
         // Sort newest-first so list view shows most recent posts at the top
         posts.sort_by_key(|p| std::cmp::Reverse(p.date));
@@ -159,6 +157,27 @@ impl BlogPost {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn missing_posts_directory_is_empty_but_other_io_errors_remain_errors() {
+        assert!(
+            BlogPost::load_all(Path::new("content/nonexistent-posts-for-test"))
+                .unwrap()
+                .is_empty()
+        );
+        assert!(matches!(
+            BlogPost::load_all(&Path::new("Cargo.toml").join("not-a-directory")),
+            Err(SiteError::Io(_))
+        ));
+    }
+
+    #[test]
+    fn malformed_post_remains_an_error() {
+        assert!(matches!(
+            BlogPost::load_all(Path::new("tests/fixtures/invalid-writing")),
+            Err(SiteError::MissingFrontmatter(_))
+        ));
+    }
 
     #[test]
     fn find_rejects_a_path_like_slug() {
