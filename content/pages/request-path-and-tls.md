@@ -3,7 +3,6 @@ title: "Request path and TLS: from the browser to the application"
 date: 2026-11-28
 summary: "Tracing one HTTPS request through DNS, a CDN edge, an outbound tunnel, and a reverse proxy: where TLS ends, what the handshake proves, and who signs the certificate."
 tags: [education, networking, tls, cdn, nat]
-draft: true
 ---
 
 ## Overview
@@ -194,8 +193,9 @@ expects beyond it.
 
 ### CCNA 200-301
 
-TLS is not a named objective. The tunnel's behaviour rests on NAT, which v1.1
-covers in 4.1.
+TLS is not a named objective in v1.1 or v2.0. The tunnel's behaviour rests on
+NAT, which v1.1 covers in 4.1. In v2.0, which replaces it in February 2027, that
+becomes 4.3, configuring NAT/PAT on IOS XE routers.
 
 - PAT keeps a translation table so many inside hosts share one public address.
   Return traffic is matched to entries created by outbound connections.
@@ -204,8 +204,9 @@ covers in 4.1.
 
 ### Network+ N10-009
 
-HTTPS appears with the ports and protocols in 1.4. Encryption of data in transit
-and certificates (PKI) appear under the security concepts in 4.1.
+HTTPS appears with the ports and protocols in 1.4. NAT and PAT appear under
+routing technologies in 2.1. Encryption of data in transit and certificates (PKI
+and self-signed) appear under the security concepts in 4.1.
 
 - HTTPS is HTTP over TLS on TCP 443.
 - PKI: a CA signs certificates. Clients trust a site's certificate because it
