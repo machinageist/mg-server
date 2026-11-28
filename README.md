@@ -40,7 +40,7 @@ covers which claims the site makes and which it does not.
 | **Pulldown-cmark** | Markdown → HTML conversion for blog content |
 | **tower-http** | Static file serving and request tracing |
 | **governor** | Application-level rate limiting |
-| **Caddy** | Reverse proxy and automatic TLS |
+| **Caddy** | Local reverse proxy (plain HTTP on loopback; TLS ends at Cloudflare) |
 | **Cloudflare Tunnel** | Public access without exposing home IP |
 
 ---
