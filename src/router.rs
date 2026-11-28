@@ -168,6 +168,41 @@ mod blog_publication_tests {
 }
 
 #[cfg(test)]
+mod mu_download_tests {
+    use super::*;
+    use axum::body::{Body, to_bytes};
+    use axum::http::{Request, StatusCode};
+    use tower::ServiceExt;
+
+    #[tokio::test]
+    async fn archives_and_checksums_are_served_without_changes() {
+        let app = build(AppState::new());
+        for name in [
+            "mu-source-7b08740.tar.gz",
+            "mu-7b08740-x86_64-unknown-linux-musl.tar.gz",
+            "SHA256SUMS",
+        ] {
+            let path = format!("static/downloads/mu/7b08740/{name}");
+            let expected = std::fs::read(&path).expect("published download exists");
+            let response = app
+                .clone()
+                .oneshot(
+                    Request::get(format!("/{path}"))
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(response.status(), StatusCode::OK, "{path}");
+            let actual = to_bytes(response.into_body(), expected.len() + 1)
+                .await
+                .unwrap();
+            assert_eq!(actual.as_ref(), expected, "{path}");
+        }
+    }
+}
+
+#[cfg(test)]
 mod logic_gate_tests {
     use super::*;
     use axum::{

@@ -42,7 +42,40 @@ See <b>the docs</b> <d>(https://github.com/machinageist/mu)</d>.
 
 ## Install {#install}
 
-Install the current main branch directly from the [mu GitHub repository](https://github.com/machinageist/mu); no separate website checkout is needed.
+Download a source snapshot or the Linux binary directly below. Both come from commit `7b08740` after release 0.9.2; the executable reports version 0.9.2. [SHA-256 checksums](https://machinageist.dev/static/downloads/mu/7b08740/SHA256SUMS) are available for both archives.
+
+- [Download source (.tar.gz)](https://machinageist.dev/static/downloads/mu/7b08740/mu-source-7b08740.tar.gz)
+- [Download Linux x86-64 binary (.tar.gz)](https://machinageist.dev/static/downloads/mu/7b08740/mu-7b08740-x86_64-unknown-linux-musl.tar.gz)
+
+### Build and install from source
+
+Install a current stable Rust toolchain and Cargo first, then download and build the source on Linux or macOS. This snapshot was checked with Rust 1.100.1; Rust 1.85 is not sufficient.
+
+```sh
+curl -fLO https://machinageist.dev/static/downloads/mu/7b08740/mu-source-7b08740.tar.gz
+tar -xzf mu-source-7b08740.tar.gz
+cd mu-0.9.2-7b08740
+cargo install --locked --path .
+```
+
+Cargo downloads the required Rust dependencies from crates.io. Add `~/.cargo/bin` to your `PATH` if it is not already there.
+
+### Prebuilt Linux binary
+
+For 64-bit x86 Linux, download the statically linked binary and install it for your user:
+
+```sh
+curl -fLO https://machinageist.dev/static/downloads/mu/7b08740/mu-7b08740-x86_64-unknown-linux-musl.tar.gz
+tar -xzf mu-7b08740-x86_64-unknown-linux-musl.tar.gz
+mkdir -p ~/.local/bin
+install -m 755 mu ~/.local/bin/mu
+```
+
+Add `~/.local/bin` to your `PATH` if needed. A prebuilt macOS binary is not available yet; build from source above.
+
+### Install from Git
+
+Alternatively, install the current main branch from the [mu GitHub repository](https://github.com/machinageist/mu):
 
 ```sh
 cargo install --git https://github.com/machinageist/mu
@@ -50,7 +83,7 @@ cargo install --git https://github.com/machinageist/mu
 cargo install --path .
 ```
 
-Requires Rust 1.85+ (edition 2024). Runs on Linux and macOS, where the terminal width comes from the `TIOCGWINSZ` ioctl. Opening URLs and fetching remote images needs `curl` on the `PATH`.
+Runs on Linux and macOS, where the terminal width comes from the `TIOCGWINSZ` ioctl. Opening URLs and fetching remote images needs `curl` on the `PATH`.
 
 ## Quick start {#quick-start}
 
