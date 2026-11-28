@@ -42,6 +42,8 @@ See <b>the docs</b> <d>(https://github.com/machinageist/mu)</d>.
 
 ## Install {#install}
 
+Install the current main branch directly from the [mu GitHub repository](https://github.com/machinageist/mu); no separate website checkout is needed.
+
 ```sh
 cargo install --git https://github.com/machinageist/mu
 # or, from a checkout
