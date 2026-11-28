@@ -34,7 +34,16 @@ tar -czf "$tmp/binary.tar.gz" -C "$target_dir/$target/release" mu
 for pair in "source.tar.gz:mu-source-$short.tar.gz" "binary.tar.gz:mu-$short-$target.tar.gz"; do
     src=${pair%%:*}; dest=${pair#*:}
     if [ -e "$out/$dest" ]; then
-        cmp -s "$tmp/$src" "$out/$dest" || { printf 'Refusing to replace %s\n' "$out/$dest" >&2; exit 1; }
+        if [ "$src" = binary.tar.gz ]; then
+            # Tar timestamps and ownership can differ for identical executables.
+            [ "$(tar -tzf "$out/$dest")" = mu ] &&
+                tar -xOzf "$out/$dest" mu > "$tmp/existing-mu" &&
+                cmp -s "$tmp/existing-mu" "$target_dir/$target/release/mu" || {
+                printf 'Refusing to replace %s\n' "$out/$dest" >&2; exit 1;
+            }
+        else
+            cmp -s "$tmp/$src" "$out/$dest" || { printf 'Refusing to replace %s\n' "$out/$dest" >&2; exit 1; }
+        fi
     else
         cp "$tmp/$src" "$out/$dest"
     fi
