@@ -22,6 +22,7 @@ const WIKI_SLUGS: &[&str] = &[
     "physical-installations",
     "network-appliances",
     "content-delivery-networks",
+    "request-path-and-tls",
     "vpns-and-ipsec",
     "quality-of-service",
     "network-protocols",

@@ -225,6 +225,11 @@ const SIDEBAR: &[SidebarEntry] = &[
         group: Group::Networking,
     },
     SidebarEntry {
+        slug: "request-path-and-tls",
+        label: "Request path and TLS",
+        group: Group::Networking,
+    },
+    SidebarEntry {
         slug: "cloud-computing",
         label: "Cloud computing concepts",
         group: Group::Networking,
