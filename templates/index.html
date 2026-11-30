@@ -8,10 +8,16 @@
     make them safer. I&rsquo;m building my foundations in networking and Linux,
     and sharing what I learn along the way.
   </p>
+  <p>
+    I&rsquo;m looking for a first full-time IT role in the Portland area or remote.
+    My main project is <a href="https://mu.machinageist.dev">mu</a>, a terminal
+    reader for documents and structured data.
+  </p>
   <nav class="hero-actions" aria-label="Quick navigation">
     <a href="/learn">Learn</a>
     <a href="/portfolio">Portfolio</a>
-    <a href="/blog">Writing</a>
+    <a href="/about">About</a>
+    <a href="mailto:{{ crate::handlers::pages::CONTACT_EMAIL }}">Email</a>
   </nav>
 </section>
 
@@ -53,7 +59,7 @@
      here by being registered, not by someone remembering to edit this page —
      which is how Labs and Search shipped without a mention. #}
   <ul class="about-list surface-list">
-    {% for surface in crate::models::surface::all() %}
+    {% for surface in crate::models::surface::listed() %}
     <li>
       <strong><a href="{{ surface.path }}">{{ surface.label }}</a></strong>
       &mdash; {{ surface.blurb }}

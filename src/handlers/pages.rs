@@ -85,7 +85,7 @@ impl AboutTemplate {
         "About — machinageist"
     }
     pub fn description(&self) -> &str {
-        "About Jeff Cincoski — homelab, networking and Linux operations, small automation tools, and a public education wiki."
+        "About Jeff Cincoski — a generalist studying networking and Linux, with personal projects and a public education wiki."
     }
     pub fn section(&self) -> &str {
         "about"
@@ -173,7 +173,7 @@ impl PortfolioTemplate {
         "Portfolio — machinageist"
     }
     pub fn description(&self) -> &str {
-        "What machinageist builds and runs — verified, evidenced work only."
+        "Projects machinageist is working on and learning from, with links to their source or project pages."
     }
     pub fn section(&self) -> &str {
         "portfolio"

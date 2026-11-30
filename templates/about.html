@@ -4,6 +4,11 @@
 <section>
   <h1>About</h1>
   <p class="bio">{{ bio }}</p>
+  <p>
+    At home I run a small Proxmox cluster that I installed and joined myself, and
+    a virtual machine on it hosts this site. I&rsquo;m looking for a first full-time
+    IT role in the Portland area or remote.
+  </p>
 
   <h2>What I am learning</h2>
   <ul class="about-list">
@@ -24,7 +29,7 @@
   {# Rendered from models::surface::SURFACES, so this list cannot fall behind
      the site the way it did when Labs and Search shipped unmentioned. #}
   <ul class="about-list surface-list">
-    {% for surface in crate::models::surface::all() %}
+    {% for surface in crate::models::surface::listed() %}
     <li><strong><a href="{{ surface.path }}">{{ surface.label }}</a></strong> &mdash; {{ surface.blurb }}</li>
     {% endfor %}
   </ul>

@@ -28,6 +28,9 @@ pub struct Surface {
     // stops being scannable; everything else is reachable from home and from
     // the surfaces it belongs to.
     pub in_nav: bool,
+    // Whether the home and about pages list it. False while a section has
+    // nothing published; the full menu still reaches it.
+    pub listed: bool,
 }
 
 // Routes that are not reader-facing surfaces and so need no registry entry.
@@ -55,9 +58,10 @@ pub const SURFACES: &[Surface] = &[
     Surface {
         path: "/about",
         label: "About",
-        blurb: "Who I am, what I run, and what each claim is backed by.",
+        blurb: "Who I am and what I am learning.",
         section: "about",
         in_nav: true,
+        listed: true,
     },
     Surface {
         path: "/portfolio",
@@ -65,20 +69,23 @@ pub const SURFACES: &[Surface] = &[
         blurb: "Projects I am working on and learning from.",
         section: "portfolio",
         in_nav: true,
+        listed: true,
     },
     Surface {
         path: "/labs",
         label: "Labs",
         blurb: "A home for experiments and observed results; no labs are published yet.",
         section: "labs",
-        in_nav: true,
+        in_nav: false,
+        listed: false,
     },
     Surface {
         path: "/blog",
         label: "Writing",
         blurb: "Writing; no posts are published yet.",
         section: "writing",
-        in_nav: true,
+        in_nav: false,
+        listed: false,
     },
     Surface {
         path: "/learn",
@@ -86,6 +93,7 @@ pub const SURFACES: &[Surface] = &[
         blurb: "Lessons on networking and Linux, built from my study notes.",
         section: "wiki",
         in_nav: true,
+        listed: true,
     },
     Surface {
         path: "/study",
@@ -93,6 +101,7 @@ pub const SURFACES: &[Surface] = &[
         blurb: "Practice questions and scenarios drawn from the wiki, with an explanation and a link to the page behind every answer.",
         section: "study",
         in_nav: true,
+        listed: true,
     },
     Surface {
         path: "/glossary",
@@ -100,6 +109,7 @@ pub const SURFACES: &[Surface] = &[
         blurb: "Terms and commands from the wiki, each linked back to the page that explains it.",
         section: "glossary",
         in_nav: false,
+        listed: true,
     },
     Surface {
         path: "/search",
@@ -107,6 +117,7 @@ pub const SURFACES: &[Surface] = &[
         blurb: "Full-text search across the writing and the wiki.",
         section: "search",
         in_nav: true,
+        listed: true,
     },
     Surface {
         path: "/status",
@@ -114,6 +125,7 @@ pub const SURFACES: &[Surface] = &[
         blurb: "Live uptime and request counts for this server.",
         section: "status",
         in_nav: false,
+        listed: true,
     },
 ];
 
@@ -127,7 +139,12 @@ pub fn nav() -> Vec<&'static Surface> {
     SURFACES.iter().filter(|surface| surface.in_nav).collect()
 }
 
-// Every surface, for pages that list what the site contains
+// The surfaces the home and about pages list
+pub fn listed() -> Vec<&'static Surface> {
+    SURFACES.iter().filter(|surface| surface.listed).collect()
+}
+
+// Every surface, for the full menu
 pub fn all() -> &'static [Surface] {
     SURFACES
 }
@@ -198,7 +215,7 @@ mod tests {
     // from it. These assert the wiring, so removing the loop from a template
     // fails here rather than silently reverting to a hand-maintained list.
     #[test]
-    fn the_home_and_about_pages_list_every_surface() {
+    fn the_home_and_about_pages_list_every_listed_surface() {
         use askama::Template;
 
         let home = crate::handlers::pages::IndexTemplate {
@@ -214,7 +231,7 @@ mod tests {
         .render()
         .expect("about renders");
 
-        for surface in all() {
+        for surface in listed() {
             for (page, name) in [(&home, "home"), (&about, "about")] {
                 assert!(
                     page.contains(&format!("href=\"{}\"", surface.path)),

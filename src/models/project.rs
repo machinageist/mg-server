@@ -115,7 +115,7 @@ pub fn all() -> Vec<Project> {
             url: Some("https://mu.machinageist.dev"),
             status: ProjectStatus::Active,
             doc: false,
-            authorship: None,
+            authorship: Some(Authorship::AiAssisted),
         },
         Project {
             slug: "mg-server",
@@ -127,7 +127,7 @@ pub fn all() -> Vec<Project> {
             url: Some("https://github.com/machinageist/mg-server"),
             status: ProjectStatus::Active,
             doc: false,
-            authorship: None,
+            authorship: Some(Authorship::AiAssisted),
         },
     ]
 }
