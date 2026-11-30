@@ -18,7 +18,7 @@ The site is Jeff Cincoski's portfolio, introducing a generalist who is looking f
 IT role. Public copy uses no job title he has not held.
 It is organized around **four pillars**: a Proxmox homelab, networking, Linux / SysAdmin, and
 a small defensive-security section. A fifth "certification journey" pillar existed once and
-was retired 2026-07-25 — do not rebuild it (`docs/public-portfolio-structure.md` header note).
+was retired 2026-07-25 — do not rebuild it.
 
 Target readers, in the order the site is built for them:
 
@@ -40,7 +40,6 @@ It is deliberately small. It is not a platform.
 |---|---|
 | `README.md` | Public-facing description, stack table, deployment request path, headers |
 | `IMPROVEMENT_PLAN.md` | Claim posture, safe/dangerous claims, the ops-writeup backlog. Carries an amendment block at the top — read it |
-| `docs/public-portfolio-structure.md` | Audience, pillars, evidence standard, claim discipline. Carries its own 2026-07-25 amendment header |
 | `tests/content_lint.rs` | Mechanical content and claim-integrity checks that run in CI |
 | `src/router.rs` | The single source of truth for routes |
 | `~/workshop/plan/CERT_PLAN.md` | The live certification spine. Internal only — nothing from it goes on the site without checking §5 below |
@@ -445,11 +444,7 @@ Do not trust these blindly.
 
 **Stale or superseded**
 
-- `docs/public-portfolio-structure.md` — the body still describes **five** pillars and a
-  Network+ → Security+ → Linux+ → Server+ spine. The amendment header at the top corrects the
-  pillar count, but the header's own cert line ("Current plan: Network+ then RHCSA") is itself
-  stale: it predates the 2026-08-02 re-lock. Live spine: **RHCSA → CCNA → Security+**.
-- `docs/REORG_HANDOFF_PROMPT.md`, `docs/REORG_CHANGELOG.md` — written against the five-pillar,
+- `docs/REORG_CHANGELOG.md` — its older entries are written against the five-pillar,
   four-CompTIA world. Historical record, not instructions.
 - `~/.claude/security/CERTS.md` — was stale; removed 2026-10-19. The live spine is `~/workshop/plan/CERT_PLAN.md`.
 - `~/tech-skill-up/` — referenced by `README.md` and older docs. **The directory no longer
@@ -499,7 +494,7 @@ Do not trust these blindly.
 
 **Docs.** Plain, specific, no marketing. When a long-lived document's claims stop being true,
 amend it in place with a dated header block rather than quietly rewriting it — that is what
-`docs/public-portfolio-structure.md` and `IMPROVEMENT_PLAN.md` both do, and it is how the next
+`IMPROVEMENT_PLAN.md` does, and it is how the next
 agent can tell what changed and when.
 
 **Commits.** Small working commits, split by logical change; push once at the end.

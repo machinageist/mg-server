@@ -2,8 +2,7 @@
 
 Staged for the long-form interview process, not drafted. Each idea below is
 lab-independent — it doesn't need Jeff to have completed a specific hands-on
-build first, unlike the lab-linked writeups tracked in
-`docs/plans/2026-07-12-consulting-to-portfolio-labs.md` (those stay gated on
+build first, unlike the lab-linked writeups (those stay gated on
 their lab actually happening). These are judgment/explainer pieces, sourced
 from real copy already written for the Private Home Systems consulting site
 at `~/digital-liberty-website`, reframed for a personal-education voice
