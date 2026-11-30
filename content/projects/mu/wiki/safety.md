@@ -2,10 +2,10 @@
 title: Safety & invariants
 group: Internals
 order: 3
-summary: Guarantees every format keeps
+summary: Rules every format is meant to keep
 ---
 
-mu is meant for reading files and pages you didn't write. These guarantees hold for every format and are checked by the test suite.
+mu is meant for reading files and pages you didn't write. These are the rules every format is meant to keep, and the test suite checks them.
 
 ## Untrusted input {#untrusted-input}
 
@@ -47,10 +47,10 @@ These come from `FEATURE/FEATURE_SPEC.md`. Tests sweep them across widths 30–1
 2. At a fixed hyperlink policy, stripping SGR from color output gives exactly the plain output. Switching hyperlink policy may add or remove printed URL suffixes and therefore change layout.
 3. Every styled line resets its style and closes its hyperlink before its newline, so the pager can draw any window of lines.
 4. No control character from the input reaches the output.
-5. Malformed input never panics or errors. It renders on a best-effort basis.
+5. Malformed input should not panic or error, and tests check for this. It renders on a best-effort basis.
 6. A closed pipe is a success. Exit codes: 0 ok, 1 read/write error, fetch failure or HTTP status of 400 or more, 2 usage error.
 
-The pager keeps the same guarantees while it searches and scrolls:
+The pager follows the same rules while it searches and scrolls:
 
 - Search highlighting only inserts SGR. With styling removed, a highlighted line is exactly the original line, and it still resets before its newline.
 - Search matches visible text with SGR and OSC 8 controls removed, never hidden destination bytes.

@@ -20,7 +20,7 @@ flowchart LR
   RD --> DET{"Which format?"}
   DET -->|"-f, Content-Type, extension, or sniff"| P["present_outlined"]
   P -->|"Markdown"| PC["pulldown-cmark Parser"]
-  P -->|"HTML, RST, Org, AsciiDoc"| FP["format::*::events<br/>hand-written parsers"]
+  P -->|"HTML, RST, Org, AsciiDoc"| FP["format::*::events<br/>mu's own parsers"]
   P -->|"CSV, TSV"| CS["csv::events<br/>header row, numbers right-aligned"]
   PC --> EV["pulldown-cmark Event stream"]
   FP --> EV

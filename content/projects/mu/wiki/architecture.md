@@ -16,7 +16,7 @@ flowchart LR
   IN(["File or stdin"]) --> DET{"Which format?"}
   URL(["http(s) URL"]) --> FE["curl"] --> DET
   DET -->|"Markdown"| PC["pulldown-cmark"]
-  DET -->|"HTML, RST, Org, AsciiDoc"| FP["hand-written parsers"]
+  DET -->|"HTML, RST, Org, AsciiDoc"| FP["mu's own parsers"]
   DET -->|"CSV, TSV"| CS["csv::events<br/>header row and alignment"]
   PC --> EV["Event stream"]
   FP --> EV
@@ -88,7 +88,7 @@ src/
 | `resvg` | SVG rendering, with default features off: no text, no system fonts |
 | `miniz_oxide` | Inflating EPUB zip entries. `png` already depends on it |
 
-Everything else is hand-written: the HTML, RST, Org and AsciiDoc parsers, the CSV and TSV reader, the JSON, YAML, TOML and XML tokenizers, image fitting and resampling, the half-block, Kitty and iTerm2 encoders, base64, the zip reader, and the pager with its search. There's no HTTP or TLS code; URLs go through the system `curl`. PDF text comes from poppler's `pdftotext` when it's installed.
+Everything else is mu's own code, not a library: the HTML, RST, Org and AsciiDoc parsers, the CSV and TSV reader, the JSON, YAML, TOML and XML tokenizers, image fitting and resampling, the half-block, Kitty and iTerm2 encoders, base64, the zip reader, and the pager with its search. There's no HTTP or TLS code; URLs go through the system `curl`. PDF text comes from poppler's `pdftotext` when it's installed.
 
 The release profile uses `opt-level = 3`, fat LTO, one codegen unit and `strip`. It keeps `panic = "unwind"` on purpose, so a panic inside a third-party image decoder can be caught and shown as alt text.
 

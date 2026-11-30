@@ -215,7 +215,7 @@ Tables use the full terminal width rather than the 100-column reading cap. Colum
 
 ## Parser coverage {#parser-coverage}
 
-The non-Markdown parsers are hand-written and tolerant. They cover the subset that real READMEs and pages use, not the full specs.
+The non-Markdown parsers are mu's own and tolerant. They cover the subset that real READMEs and pages use, not the full specs.
 
 | Format | Covered | Not covered |
 |---|---|---|
