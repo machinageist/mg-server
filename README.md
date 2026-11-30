@@ -9,7 +9,7 @@ Personal website and web server for **machinageist.dev**, built in Rust.
 `mg-server` is the Rust application behind **machinageist.dev**, my portfolio site for
 infrastructure work in Linux, networking, and virtualization. The site covers four
 areas: a Proxmox homelab, networking, Linux administration, and a small defensive
-security section. Each one is tied to homelab work with evidence behind it.
+security section.
 
 <!-- Cert claims removed 2026-07-25 by request: no public cert claims until an exam
      voucher is booked. When one is, state only that single exam with its scheduled
@@ -18,8 +18,7 @@ security section. Each one is tied to homelab work with evidence behind it.
 It is also how I am learning Rust and backend development. The app is small and only
 does what this site needs:
 
-- It hosts the portfolio, with the homelab, networking, and Linux work and the
-  evidence for each.
+- It hosts the portfolio, with the homelab, networking, and Linux work.
 - It has a Writing section, with no posts currently published.
 
 The lessons on this site are AI-written with my direction and approval. The
@@ -137,8 +136,7 @@ The app stamps several defensive HTTP response headers on every response (see
   impact.
 - **Permissions-Policy** — denies camera, microphone, geolocation, and payment.
 - **Referrer-Policy** — limits URL leakage on cross-origin navigation.
-- **Strict-Transport-Security (HSTS)** — forces HTTPS on repeat visits, closing
-  the SSL-stripping window.
+- **Strict-Transport-Security (HSTS)** — tells browsers to use HTTPS on later visits.
 - **X-Content-Type-Options: nosniff** — the browser trusts the declared type.
 - **X-Frame-Options: DENY** — blocks framing (clickjacking).
 
