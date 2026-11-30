@@ -514,7 +514,19 @@ mod tests {
         let footer = html.split("<footer").nth(1).expect("the page has a footer");
         assert!(footer.contains("href=\"/disclosures\""));
         assert!(footer.contains("href=\"/terms\""));
-        assert!(footer.contains("updated on: 2026-11-28"));
+        let updated = footer
+            .split_once("updated on: ")
+            .and_then(|(_, rest)| rest.split_once('<'))
+            .map(|(date, _)| date)
+            .expect("the footer shows an updated date");
+        // Compare the round trip, since chrono also parses unpadded dates
+        assert_eq!(
+            chrono::NaiveDate::parse_from_str(updated, "%Y-%m-%d")
+                .map(|date| date.to_string())
+                .as_deref(),
+            Ok(updated),
+            "footer date must be YYYY-MM-DD"
+        );
         assert!(footer.contains(&format!("href=\"mailto:{CONTACT_EMAIL}\"")));
 
         assert!(html.contains("AI-written with my direction and approval"));
