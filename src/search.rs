@@ -477,19 +477,19 @@ mod tests {
             );
         }
 
-        // The published Learn and Portfolio surfaces must remain searchable.
-        for kind in [DocKind::Page, DocKind::Project] {
-            assert!(
-                index.docs.iter().any(|doc| doc.kind == kind),
-                "{kind:?} is missing from the corpus entirely"
-            );
-        }
+        // The published Learn surface must remain searchable. Portfolio documents
+        // are all in drafts right now, so none is expected in the corpus.
+        assert!(
+            index.docs.iter().any(|doc| doc.kind == DocKind::Page),
+            "Page is missing from the corpus entirely"
+        );
 
         // Only the retired entries are excluded; future published posts and labs
         // should remain eligible for indexing.
         for (dir, kind) in [
             ("content/drafts/writing", DocKind::Post),
             ("content/drafts/labs", DocKind::Lab),
+            ("content/drafts/projects", DocKind::Project),
         ] {
             for entry in std::fs::read_dir(dir).expect("preserved drafts directory") {
                 let path = entry.expect("draft entry").path();

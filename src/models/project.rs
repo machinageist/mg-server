@@ -49,6 +49,7 @@ impl Project {
 #[derive(Debug, Clone, PartialEq)]
 pub enum ProjectStatus {
     Active,
+    #[allow(dead_code)]
     InProgress,
     #[allow(dead_code)]
     Complete,
@@ -100,7 +101,8 @@ impl std::fmt::Display for ProjectStatus {
 
 // Return canonical project list — called by portfolio handler on each request
 // The homelab, cert-track, and GeistScope entries are archived pending a
-// long-form rewrite (see content/drafts/portfolio-entries.md) — this list
+// long-form rewrite (see content/drafts/portfolio-entries.md), and the geistos
+// and mg-suite documents wait in content/drafts/projects — this list
 // only carries entries with verifiable status and evidence.
 pub fn all() -> Vec<Project> {
     vec![
@@ -125,36 +127,6 @@ pub fn all() -> Vec<Project> {
             url: Some("https://github.com/machinageist/mg-server"),
             status: ProjectStatus::Active,
             doc: false,
-            authorship: None,
-        },
-        Project {
-            slug: "geistos",
-            name: "geistos",
-            description: "A local-first Linux workstation: a Quickshell desktop replacing the usual bar, launcher \
-                          and notification daemon, a palette roster shared with this site, and Hyprland \
-                          configured in Lua, one file per concern.",
-            tags: &["linux", "wayland", "hyprland", "quickshell", "theming"],
-            url: Some("https://github.com/machinageist/geistos"),
-            status: ProjectStatus::InProgress,
-            doc: true,
-            authorship: None,
-        },
-        Project {
-            slug: "mg-suite",
-            name: "mg-suite",
-            description: "An AI-assisted study in application architecture: a set of small local-first tools, each \
-                          with its own data, connected through explicit interfaces instead of a shared database. \
-                          Some are usable and some are not.",
-            tags: &[
-                "rust",
-                "sqlite",
-                "postgresql",
-                "architecture",
-                "local-first",
-            ],
-            url: Some("https://github.com/machinageist/geistos/tree/main/mg-suite"),
-            status: ProjectStatus::InProgress,
-            doc: true,
             authorship: None,
         },
     ]

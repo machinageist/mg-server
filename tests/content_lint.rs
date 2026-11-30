@@ -120,7 +120,7 @@ fn load_dir(dir: &str) -> Vec<ContentFile> {
         .collect();
     files.sort_by(|a, b| a.slug.cmp(&b.slug));
     assert!(
-        dir == "content/labs" || dir == POSTS_DIR || !files.is_empty(),
+        dir == "content/labs" || dir == POSTS_DIR || dir == PROJECTS_DIR || !files.is_empty(),
         "{dir} has no Markdown files"
     );
     files
