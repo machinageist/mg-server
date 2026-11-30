@@ -14,8 +14,8 @@ and fix this file.
 development source for the site, **not** the deployment server (`IMPROVEMENT_PLAN.md`,
 "Corrected scope").
 
-The site is an **evidence-first portfolio** aimed at getting Jeff Cincoski hired as an
-**infrastructure technician — Linux, networking, and virtualization** (`README.md` §Overview).
+The site is Jeff Cincoski's portfolio, introducing a generalist who is looking for a full-time
+IT role. Public copy uses no job title he has not held.
 It is organized around **four pillars**: a Proxmox homelab, networking, Linux / SysAdmin, and
 a small defensive-security section. A fifth "certification journey" pillar existed once and
 was retired 2026-07-25 — do not rebuild it (`docs/public-portfolio-structure.md` header note).
@@ -26,10 +26,8 @@ Target readers, in the order the site is built for them:
 2. An engineer peer checking whether the writing survives scrutiny.
 3. A self-directed learner using `/learn`.
 
-The role targets themselves were re-ranked 2026-08-02 around a ~$117k comp floor — remote
-Linux / infrastructure support first, on-site NOC and data-center roles kept warm at Tier 2.
-See `IMPROVEMENT_PLAN.md` §"Target role support" and
-`~/workshop/career/PUBLIC_FACE.md`.
+Role targets and approved wording are kept outside this repo. Older role lists in `docs/` and
+`IMPROVEMENT_PLAN.md` are out of date.
 
 The application is also, honestly, a learning artifact for Rust and the backend ecosystem.
 It is deliberately small. It is not a platform.

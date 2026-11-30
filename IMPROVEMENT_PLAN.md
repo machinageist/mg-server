@@ -89,25 +89,7 @@ Do not position this repo as proof of advanced Rust backend engineering, product
 
 ## Target role support
 
-Re-ranked 2026-07-25 and amended 2026-08-02 by the ~$117k comp floor — see
-`~/workshop/career/PUBLIC_FACE.md`. Remote-at-market is the only funnel that
-clears the floor, which is what moved the on-site operations roles down a tier.
-
-Primary:
-
-- Remote Linux / Infrastructure Support Engineer at an all-remote or remote-first company
-- Infrastructure Technical Support / Escalation Engineer at an infrastructure or dev-tools vendor
-- Systems Administrator (Linux-leaning), remote preferred — local sysadmin pay mostly fails the comp floor
-
-Tier 2, kept warm:
-
-- Data Center Operations Technician
-- NOC Technician / Network Operations
-
-Secondary later:
-
-- Security Product Support as the defensive section (headers, TLS, SSH hardening, log/auth detection) matures — gated on capability and evidence, not on an exam
-- Systems-to-AI infrastructure learning only after Linux/networking/monitoring/virtualization evidence exists, and only after the first stable role
+Role targets are kept outside this repo.
 
 ## How the mg-server ops docs map to the study lanes and labs
 
