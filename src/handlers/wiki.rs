@@ -424,8 +424,11 @@ pub async fn redirect_index() -> Redirect {
 }
 
 // Permanently redirect a legacy /wiki/:slug URL to its /learn/:slug equivalent
-pub async fn redirect_page(AxumPath(slug): AxumPath<String>) -> Redirect {
-    Redirect::permanent(&format!("/learn/{slug}"))
+pub async fn redirect_page(AxumPath(slug): AxumPath<String>) -> Result<Redirect, SiteError> {
+    if !crate::models::slug::is_safe(&slug) {
+        return Err(SiteError::PageNotFound(slug));
+    }
+    Ok(Redirect::permanent(&format!("/learn/{slug}")))
 }
 
 // List every slug registered in the sidebar, drafts included
@@ -814,5 +817,14 @@ mod tests {
             response.headers().get("location").unwrap(),
             "/learn/osi-model"
         );
+    }
+
+    #[tokio::test]
+    async fn legacy_wiki_rejects_invalid_slugs() {
+        let response = redirect_page(AxumPath("two words".to_owned()))
+            .await
+            .into_response();
+        assert_eq!(response.status(), axum::http::StatusCode::NOT_FOUND);
+        assert!(!response.headers().contains_key("location"));
     }
 }

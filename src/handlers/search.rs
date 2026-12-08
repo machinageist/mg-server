@@ -5,8 +5,7 @@
 //              results server-side.
 // Notes:       No JavaScript is involved at any point: the form is a plain GET,
 //              the results are HTML, and every result is a real URL. A missing
-//              or blank `q` is the idle state, not an error — nothing here can
-//              return a non-200 for a badly formed search.
+//              or blank `q` is the idle state and skips the index lookup.
 //              `q` is a search term, never a path, so it reaches no filesystem
 //              call and needs no traversal check. Its hardening is length
 //              bounding (in search::normalize) and output escaping.
@@ -15,7 +14,14 @@ use crate::search::{SearchIndex, SearchResult};
 use askama::Template;
 use askama_axum::IntoResponse;
 use axum::extract::Query;
+use axum::http::StatusCode;
 use serde::Deserialize;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+use tokio::sync::Mutex;
+
+const INDEX_TTL: Duration = Duration::from_secs(30);
+static SEARCH_INDEX: Mutex<Option<(Instant, Arc<SearchIndex>)>> = Mutex::const_new(None);
 
 // The query string of a search request — absent `q` deserialises to None
 #[derive(Debug, Deserialize)]
@@ -65,29 +71,45 @@ impl SearchTemplate {
 //
 // Split from the handler so tests can render it directly — a handler returning
 // `impl IntoResponse` hides the template behind an opaque type.
-fn search_view(raw_query: Option<String>) -> SearchTemplate {
-    let query = raw_query.unwrap_or_default();
-    let trimmed = query.trim();
-    let searched = !trimmed.is_empty();
-
-    // The corpus is rebuilt per request so a newly published file is findable
-    // immediately, matching the rest of the site's read-fresh-from-disk posture
-    let results = if searched {
-        SearchIndex::build().query(trimmed)
-    } else {
-        Vec::new()
-    };
-
+fn search_view(query: &str, index: Option<&SearchIndex>) -> SearchTemplate {
     SearchTemplate {
-        query: trimmed.to_string(),
-        results,
-        searched,
+        query: query.to_owned(),
+        results: index.map_or_else(Vec::new, |index| index.query(query)),
+        searched: !query.is_empty(),
     }
 }
 
+async fn search_index() -> Result<Arc<SearchIndex>, StatusCode> {
+    let mut cache = SEARCH_INDEX.lock().await;
+    if let Some((built_at, index)) = cache.as_ref()
+        && built_at.elapsed() < INDEX_TTL
+    {
+        return Ok(Arc::clone(index));
+    }
+
+    // The build owns the guard so disconnecting the requesting client does not
+    // release the lock while another rebuild could still be running.
+    tokio::task::spawn_blocking(move || {
+        let index = Arc::new(SearchIndex::build());
+        *cache = Some((Instant::now(), Arc::clone(&index)));
+        index
+    })
+    .await
+    .map_err(|error| {
+        tracing::error!(%error, "search index rebuild failed");
+        StatusCode::INTERNAL_SERVER_ERROR
+    })
+}
+
 // Rank the published corpus against ?q= and render the results
-pub async fn search(Query(params): Query<SearchQuery>) -> impl IntoResponse {
-    search_view(params.q)
+pub async fn search(Query(params): Query<SearchQuery>) -> Result<impl IntoResponse, StatusCode> {
+    let query = params.q.as_deref().unwrap_or_default().trim();
+    let index = if query.is_empty() {
+        None
+    } else {
+        Some(search_index().await?)
+    };
+    Ok(search_view(query, index.as_deref()))
 }
 
 #[cfg(test)]
@@ -96,9 +118,17 @@ mod tests {
 
     // Render the page for one query, as the route would
     fn render(q: Option<&str>) -> String {
-        search_view(q.map(|s| s.to_string()))
+        let query = q.unwrap_or_default().trim();
+        let index = (!query.is_empty()).then(SearchIndex::build);
+        search_view(query, index.as_ref())
             .render()
             .expect("search template renders")
+    }
+
+    #[tokio::test]
+    async fn concurrent_searches_share_a_snapshot() {
+        let (first, second) = tokio::join!(search_index(), search_index());
+        assert!(Arc::ptr_eq(&first.unwrap(), &second.unwrap()));
     }
 
     #[test]

@@ -13,8 +13,8 @@
 
 use crate::state::AppState;
 use axum::body::Body;
-use axum::extract::State;
-use axum::http::{Request, StatusCode};
+use axum::extract::{MatchedPath, State};
+use axum::http::Request;
 use axum::middleware::Next;
 use axum::response::Response;
 
@@ -27,8 +27,12 @@ pub async fn count(
     request: Request<Body>,
     next: Next,
 ) -> Response<Body> {
-    let path = request.uri().path().to_string();
-    let is_static = path.starts_with(STATIC_PREFIX);
+    let path = request.uri().path();
+    let is_static = path == STATIC_PREFIX
+        || path
+            .strip_prefix(STATIC_PREFIX)
+            .is_some_and(|suffix| suffix.starts_with('/'));
+    let route = request.extensions().get::<MatchedPath>().cloned();
 
     // Total counts every non-static request, resolved or not
     if !is_static {
@@ -37,9 +41,12 @@ pub async fn count(
 
     let response = next.run(request).await;
 
-    // Per-route map only records real, resolved pages — never 404 spam
-    if !is_static && response.status() != StatusCode::NOT_FOUND {
-        state.record_hit(&path);
+    // Route templates keep the metric keys bounded by the router.
+    if !is_static
+        && (response.status().is_success() || response.status().is_redirection())
+        && let Some(route) = route
+    {
+        state.record_hit(route.as_str());
     }
 
     response
@@ -48,8 +55,10 @@ pub async fn count(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use axum::http::StatusCode;
     use axum::routing::get;
     use axum::{Router, middleware};
+    use std::collections::HashMap;
     use tower::ServiceExt;
     use tower_http::services::ServeDir;
 
@@ -57,6 +66,7 @@ mod tests {
     fn app(state: AppState) -> Router {
         Router::new()
             .route("/", get(|| async { "ok" }))
+            .route("/page/:slug", get(|| async { "ok" }))
             .nest_service("/static", ServeDir::new("static"))
             .layer(middleware::from_fn_with_state(state, count))
     }
@@ -94,5 +104,30 @@ mod tests {
             .unwrap();
         assert_eq!(state.requests_total(), 2);
         assert!(!state.hits().contains_key("/nope"), "404 must not map");
+    }
+
+    #[tokio::test]
+    async fn groups_dynamic_pages_and_ignores_rejected_methods() {
+        let state = AppState::new();
+        let router = app(state.clone());
+        for (method, path, expected) in [
+            ("GET", "/page/one", StatusCode::OK),
+            ("GET", "/page/two", StatusCode::OK),
+            ("POST", "/page/three", StatusCode::METHOD_NOT_ALLOWED),
+        ] {
+            let response = router
+                .clone()
+                .oneshot(
+                    Request::builder()
+                        .method(method)
+                        .uri(path)
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(response.status(), expected);
+        }
+        assert_eq!(state.hits(), HashMap::from([("/page/:slug".to_owned(), 2)]));
     }
 }

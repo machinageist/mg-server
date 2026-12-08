@@ -9,21 +9,16 @@
 //
 // Notes:       Token bucket — bucket holds 60 tokens, replenishes 1/sec.
 //              Allows short bursts up to 60 before throttling begins.
-//              The origin binds to loopback and is reached through the local
-//              reverse-proxy/tunnel path. That trust boundary is what makes the
-//              Cloudflare-managed CF-Connecting-IP header usable here.
-//
-//              Red team context: 429 is what a brute-force scanner sees when
-//              rate limiting fires. Tools like hydra and ffuf handle 429 by
-//              slowing down — the rate limiter forces the attack to take longer
-//              than a password list would otherwise require.
+//              Forwarded addresses are accepted only from the configured proxy
+//              peer. The proxy must overwrite the header with trusted metadata.
 
 use axum::body::Body;
+use axum::extract::ConnectInfo;
 use axum::http::{Request, StatusCode};
 use axum::middleware::Next;
 use axum::response::Response;
 use governor::{DefaultKeyedRateLimiter, Quota, RateLimiter};
-use std::net::{IpAddr, Ipv4Addr};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::num::NonZeroU32;
 use std::sync::Arc;
 
@@ -34,7 +29,7 @@ use std::sync::Arc;
 pub type SharedRateLimiter = Arc<DefaultKeyedRateLimiter<IpAddr>>;
 
 // -----------------------------------------------------------------------
-// Limiter construction — called once at startup in router::build()
+// Limiter construction — called once at startup
 // -----------------------------------------------------------------------
 
 // Build token bucket allowing 60 requests per minute
@@ -51,17 +46,11 @@ pub fn build_limiter() -> SharedRateLimiter {
 // Consume one token or return 429 if bucket is empty
 pub async fn rate_limit(
     limiter: SharedRateLimiter,
+    trusted_proxy: Option<IpAddr>,
     request: Request<Body>,
     next: Next,
 ) -> Response<Body> {
-    let client = request
-        .headers()
-        .get("cf-connecting-ip")
-        .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.parse::<IpAddr>().ok())
-        // Missing or malformed trusted metadata shares one fail-closed bucket;
-        // arbitrary header text never creates unlimited keys.
-        .unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED));
+    let client = client_ip(&request, trusted_proxy);
 
     match limiter.check_key(&client) {
         // Token available — pass request through to next middleware or handler
@@ -77,6 +66,23 @@ pub async fn rate_limit(
     }
 }
 
+fn client_ip(request: &Request<Body>, trusted_proxy: Option<IpAddr>) -> IpAddr {
+    let Some(ConnectInfo(peer)) = request.extensions().get::<ConnectInfo<SocketAddr>>() else {
+        return IpAddr::V4(Ipv4Addr::UNSPECIFIED);
+    };
+    let peer_ip = peer.ip().to_canonical();
+    if trusted_proxy == Some(peer_ip) {
+        let mut values = request.headers().get_all("cf-connecting-ip").iter();
+        if let (Some(value), None) = (values.next(), values.next())
+            && let Ok(value) = value.to_str()
+            && let Ok(client) = value.parse::<IpAddr>()
+        {
+            return client.to_canonical();
+        }
+    }
+    peer_ip
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -88,6 +94,7 @@ mod tests {
     async fn request(app: Router, address: &str) -> StatusCode {
         app.oneshot(
             Request::get("/")
+                .extension(ConnectInfo(SocketAddr::from(([127, 0, 0, 1], 12345))))
                 .header("cf-connecting-ip", address)
                 .body(Body::empty())
                 .unwrap(),
@@ -104,7 +111,7 @@ mod tests {
             .route("/", get(|| async { "ok" }))
             .layer(middleware::from_fn(move |req, next| {
                 let limiter = limiter.clone();
-                async move { rate_limit(limiter, req, next).await }
+                async move { rate_limit(limiter, Some(Ipv4Addr::LOCALHOST.into()), req, next).await }
             }));
 
         for _ in 0..60 {
@@ -119,5 +126,25 @@ mod tests {
             StatusCode::OK,
             "a different client must have an independent bucket"
         );
+    }
+
+    #[test]
+    fn only_the_configured_peer_can_supply_one_forwarded_address() {
+        let peer = SocketAddr::from(([127, 0, 0, 1], 12345));
+        let proxy = Some(peer.ip());
+        let mut request = Request::get("/")
+            .extension(ConnectInfo(peer))
+            .header("cf-connecting-ip", "198.51.100.10")
+            .body(Body::empty())
+            .unwrap();
+        assert_eq!(client_ip(&request, None), peer.ip());
+        assert_eq!(
+            client_ip(&request, proxy),
+            "198.51.100.10".parse::<IpAddr>().unwrap()
+        );
+        request
+            .headers_mut()
+            .append("cf-connecting-ip", "203.0.113.20".parse().unwrap());
+        assert_eq!(client_ip(&request, proxy), peer.ip());
     }
 }

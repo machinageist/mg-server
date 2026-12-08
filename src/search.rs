@@ -8,9 +8,8 @@
 // Notes:       The corpus is defined by ROUTABLE content only, which is what
 //              makes a result unable to 404 and unable to surface a draft:
 //              content/drafts/ is read by no route and by no branch here.
-//              The corpus is rebuilt per request, matching the rest of the
-//              site's read-fresh-from-disk posture — a new post is searchable
-//              the moment its file lands, with no restart.
+//              The search handler caches the corpus and refreshes it off the
+//              async workers so published files become searchable without a restart.
 
 use crate::handlers::blog::POSTS_DIR;
 use crate::handlers::labs::LABS_DIR;

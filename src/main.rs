@@ -23,6 +23,7 @@ mod search;
 mod state;
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::time::Duration;
 
 // Wrap main() in the Tokio async runtime — required for async/await to work
 // Tokio provides the thread pool and task scheduler Rust does not ship built-in
@@ -52,7 +53,22 @@ async fn main() {
     state::init_global(state.clone()).expect("global state must match router state");
 
     // Build the complete application — routes, static files, middleware all wired inside
-    let app = router::build(state);
+    let trusted_proxy = std::env::var("MG_TRUSTED_PROXY_IP").ok().map(|value| {
+        value
+            .parse::<IpAddr>()
+            .expect("MG_TRUSTED_PROXY_IP must be an IP address")
+            .to_canonical()
+    });
+    let limiter = middleware::rate_limit::build_limiter();
+    let app = router::build_with_rate_limit(state, limiter.clone(), trusted_proxy);
+
+    tokio::spawn(async move {
+        loop {
+            tokio::time::sleep(Duration::from_secs(60)).await;
+            limiter.retain_recent();
+            limiter.shrink_to_fit();
+        }
+    });
 
     tracing::info!("server starting on http://{}", addr);
 
@@ -60,5 +76,10 @@ async fn main() {
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
 
     // Hand the socket to Axum — blocks here until the process is killed
-    axum::serve(listener, app).await.unwrap();
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .await
+    .unwrap();
 }

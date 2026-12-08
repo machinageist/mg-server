@@ -104,7 +104,8 @@ RUST_LOG=info cargo run
 ```
 
 Binds to `127.0.0.1:3000` by default, so visit `http://127.0.0.1:3000`. No database or
-external service is required. Content is read from `content/` on each request. Set
+external service is required. Pages read from `content/` on request. Search reuses its
+index for up to 30 seconds. Set
 `MG_BIND_ADDR` to override the bind address (e.g. `0.0.0.0` for LAN testing) and
 `RUST_LOG` to control log verbosity (`RUST_LOG=debug` for full `tower` internals).
 
@@ -123,6 +124,13 @@ Browser → managed edge → outbound private connector → reverse proxy → ap
 ```
 
 This keeps the application origin separate from the browser-facing edge.
+
+The rate limiter uses the socket peer by default. For the local Caddy deployment,
+set `MG_TRUSTED_PROXY_IP=127.0.0.1` on the application service if Caddy connects
+over IPv4 loopback. Enable this only when the origin listener is restricted to
+trusted local processes and the proxy passes a single, edge-authenticated
+`CF-Connecting-IP` value, overwriting any client-supplied value. Requests from
+other peers use their socket address.
 
 ---
 

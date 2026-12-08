@@ -16,7 +16,7 @@
 
 use crate::errors;
 use crate::handlers::{blog, glossary, labs, pages, search, status, study, well_known, wiki};
-use crate::middleware::rate_limit::{build_limiter, rate_limit};
+use crate::middleware::rate_limit::{SharedRateLimiter, rate_limit};
 use crate::middleware::security_headers::add_security_headers;
 use crate::middleware::vitals;
 use crate::state::AppState;
@@ -25,11 +25,18 @@ use axum::{Router, routing::get};
 use tower_http::services::ServeDir;
 use tower_http::trace::TraceLayer;
 
-// Build and return the fully configured Axum application
-pub fn build(state: AppState) -> Router {
-    // Construct rate limiter once — Arc inside allows cheap cloning across tasks
-    let limiter = build_limiter();
+use std::net::IpAddr;
 
+#[cfg(test)]
+pub fn build(state: AppState) -> Router {
+    build_with_rate_limit(state, crate::middleware::rate_limit::build_limiter(), None)
+}
+
+pub fn build_with_rate_limit(
+    state: AppState,
+    limiter: SharedRateLimiter,
+    trusted_proxy: Option<IpAddr>,
+) -> Router {
     // -----------------------------------------------------------------------
     // Routes — URL pattern to handler function mappings
     // -----------------------------------------------------------------------
@@ -97,7 +104,7 @@ pub fn build(state: AppState) -> Router {
         // Clone limiter into closure so each task gets a shared reference
         .layer(mw::from_fn(move |req, next| {
             let lim = limiter.clone();
-            async move { rate_limit(lim, req, next).await }
+            async move { rate_limit(lim, trusted_proxy, req, next).await }
         }))
         // Log every request: method, path, status code, response time
         .layer(TraceLayer::new_for_http())

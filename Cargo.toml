@@ -55,7 +55,7 @@ hex  = "0.4"
 # -----------------------------------------------------------------------
 # JSON serialization — /status.json and other machine-readable endpoints
 # -----------------------------------------------------------------------
-serde_json = "1"
+serde_json = "1.0.157"
 
 # -----------------------------------------------------------------------
 # Phase 3 — uncomment when decomposing into raw Hyper
